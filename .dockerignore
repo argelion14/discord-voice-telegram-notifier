@@ -1,0 +1,12 @@
+# No copiar al contenedor
+.env
+.env.example
+.git
+.gitignore
+__pycache__/
+*.pyc
+*.pyo
+Procfile
+README.md
+venv/
+.venv/
