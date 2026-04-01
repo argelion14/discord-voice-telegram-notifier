@@ -1,0 +1,90 @@
+name: 📚 Documentation
+description: Report incomplete, outdated, or confusing documentation
+title: "[DOCS] "
+labels: ["documentation", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve our documentation! 📖
+        Please let us know what documentation needs improvement.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission checks
+      options:
+        - label: I have searched for existing documentation issues
+          required: true
+        - label: The issue is about documentation, not code
+          required: true
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: Documentation Type
+      description: What type of documentation needs improvement?
+      options:
+        - "README.md"
+        - "CONTRIBUTING.md"
+        - "SECURITY.md"
+        - "Code comments/docstrings"
+        - "Setup instructions"
+        - "Deployment guide"
+        - "API documentation"
+        - "Other"
+      default: 0
+    validations:
+      required: true
+
+  - type: textarea
+    id: location
+    attributes:
+      label: Location
+      description: Where in the documentation is the issue? (file, section, line)
+      placeholder: |
+        File: README.md
+        Section: "Deployment" → "Docker Compose"
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: Current Documentation
+      description: What does the current documentation say?
+      placeholder: "Paste the current documentation or description here"
+    validations:
+      required: true
+
+  - type: textarea
+    id: issue
+    attributes:
+      label: What's the Issue?
+      description: What's incomplete, outdated, or confusing?
+      placeholder: |
+        - [ ] Missing information about...
+        - [ ] The instruction is unclear because...
+        - [ ] This is outdated, it should say...
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested Improvement
+      description: How should the documentation be improved? (optional)
+      placeholder: "Suggested change or improvement..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Links, screenshots, or references
+      placeholder: "Any additional information..."
+    validations:
+      required: false

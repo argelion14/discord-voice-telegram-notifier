@@ -1,0 +1,104 @@
+name: 🐛 Bug Report
+description: Report a bug or issue you've encountered
+title: "[BUG] "
+labels: ["bug", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug! 🙌
+        Please fill in as much information as possible to help us fix the issue quickly.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission checks
+      description: Please check the following before submitting
+      options:
+        - label: I have searched for existing issues and found none
+          required: true
+        - label: This is a bug report, not a feature request
+          required: true
+        - label: I have checked the documentation
+          required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of the bug
+      placeholder: |
+        What happened?
+        Describe the issue in detail.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What should happen instead?
+      placeholder: "The bot should..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: How can we reproduce this issue?
+      placeholder: |
+        1. Set up with...
+        2. Run...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Information about your system
+      placeholder: |
+        - OS: [e.g., Windows 11, Ubuntu 22.04]
+        - Python version: [e.g., 3.11]
+        - Discord.py version: [2.3.2]
+        - Deployment: [local, Docker, Railway]
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs or Error Messages
+      description: Please paste any relevant error messages or logs
+      placeholder: |
+        ```
+        [ERROR] Something went wrong...
+        File "discord_telegram_bot.py", line X
+        ...
+        ```
+      render: markdown
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or Screen Recording
+      description: If applicable, add screenshots or a screen recording
+      placeholder: "Paste screenshots here or describe what you saw"
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional Context
+      description: Any other context that might be helpful
+      placeholder: "Add any other context about the problem here"
+    validations:
+      required: false
