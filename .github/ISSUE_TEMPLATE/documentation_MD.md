@@ -1,5 +1,5 @@
 ---
-name: 📚 Documentation
+name: 📚 Documentation_MD
 about: Report incomplete, outdated, or confusing documentation
 title: "[DOCS] "
 labels: 
@@ -9,7 +9,14 @@ assignees: []
 
 ---
 
-## Documentation Type
+## ✅ Pre-submission checks
+
+- [ ] I have searched for existing documentation issues
+- [ ] The issue is about documentation, not code
+
+---
+
+## 📖 Documentation Type
 
 - [ ] README.md
 - [ ] CONTRIBUTING.md
@@ -17,27 +24,30 @@ assignees: []
 - [ ] Code comments/docstrings
 - [ ] Setup instructions
 - [ ] Deployment guide
+- [ ] API documentation
 - [ ] Other
 
 ---
 
-## Location
+## 📍 Location
 
 Where in the documentation is the issue?
 
-File: 
-Section: 
-Link (if applicable): 
+**File**: 
+
+**Section**: 
+
+**Link (if applicable)**: 
 
 ---
 
-## Current Documentation
+## 📄 Current Documentation
 
 What does the current documentation say?
 
 ---
 
-## What's the Issue?
+## ❓ What's the Issue?
 
 What's incomplete, outdated, or confusing?
 
@@ -47,12 +57,12 @@ What's incomplete, outdated, or confusing?
 
 ---
 
-## Suggested Improvement
+## 💡 Suggested Improvement
 
 How should the documentation be improved?
 
 ---
 
-## Additional Context
+## 🔗 Additional Context
 
 Links, screenshots, or references.

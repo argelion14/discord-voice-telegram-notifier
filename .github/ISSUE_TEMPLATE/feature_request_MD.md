@@ -1,5 +1,5 @@
 ---
-name: ✨ Feature Request
+name: ✨ Feature Request_MD
 about: Suggest a new feature or improvement
 title: "[FEATURE] "
 labels: 
@@ -9,13 +9,21 @@ assignees: []
 
 ---
 
-## Feature Description
+## ✅ Pre-submission checks
+
+- [ ] I have searched for existing feature requests and found none
+- [ ] This is a feature request, not a bug report
+- [ ] This feature aligns with the project's scope
+
+---
+
+## 💡 Feature Description
 
 A clear and concise description of the feature you want.
 
 ---
 
-## Use Case / Problem Statement
+## 🎯 Use Case / Problem Statement
 
 What problem would this feature solve?
 
@@ -25,7 +33,7 @@ It would be better if...
 
 ---
 
-## Proposed Implementation
+## 🛠️ Proposed Implementation
 
 How do you think this feature could be implemented?
 
@@ -34,13 +42,13 @@ How do you think this feature could be implemented?
 
 ---
 
-## Alternative Solutions
+## 🔄 Alternative Solutions
 
 Have you considered alternative approaches?
 
 ---
 
-## Priority
+## 🎚️ Priority
 
 - [ ] Low
 - [ ] Medium
@@ -49,6 +57,6 @@ Have you considered alternative approaches?
 
 ---
 
-## Additional Context
+## 🔗 Additional Context
 
 Links, screenshots, documentation references, etc.

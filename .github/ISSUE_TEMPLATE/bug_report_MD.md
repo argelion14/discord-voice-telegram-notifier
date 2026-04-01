@@ -1,5 +1,5 @@
 ---
-name: 🐛 Bug Report
+name: 🐛 Bug Report_MD
 about: Report a bug or issue you've encountered
 title: "[BUG] "
 labels: 
@@ -9,19 +9,27 @@ assignees: []
 
 ---
 
-## Description
+## ✅ Pre-submission checks
+
+- [ ] I have searched for existing issues and found none
+- [ ] This is a bug report, not a feature request
+- [ ] I have checked the documentation
+
+---
+
+## 📝 Description
 
 A clear and concise description of the bug.
 
 ---
 
-## Expected Behavior
+## 💡 Expected Behavior
 
 What should happen instead?
 
 ---
 
-## Steps to Reproduce
+## 🔄 Steps to Reproduce
 
 How can we reproduce this issue?
 
@@ -31,7 +39,7 @@ How can we reproduce this issue?
 
 ---
 
-## Environment
+## 🖥️ Environment
 
 - **OS**: [e.g., Windows 11, Ubuntu 22.04]
 - **Python version**: [e.g., 3.11]
@@ -40,7 +48,7 @@ How can we reproduce this issue?
 
 ---
 
-## Relevant Logs or Error Messages
+## 📋 Relevant Logs or Error Messages
 
 ```
 [ERROR] Something went wrong...
@@ -50,12 +58,12 @@ File "discord_telegram_bot.py", line X
 
 ---
 
-## Screenshots or Screen Recording
+## 📸 Screenshots or Screen Recording
 
 If applicable, add screenshots or a screen recording.
 
 ---
 
-## Additional Context
+## 🔗 Additional Context
 
 Any other context about the problem.
