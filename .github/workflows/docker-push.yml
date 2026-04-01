@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'Dockerfile'
+      - 'discord_telegram_bot.py'
+      - 'requirements.txt'
+      - '.github/workflows/docker-push.yml'
 
 jobs:
   build-and-push:
