@@ -12,7 +12,7 @@ on:
       - 'docs/**'
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
   pull-requests: write
@@ -23,7 +23,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
       with:
         fetch-depth: 0
 
@@ -42,7 +42,7 @@ jobs:
     - name: Build Jekyll site
       run: |
         cd docs
-        bundle exec jekyll build
+        bundle exec jekyll build --destination _site
       env:
         JEKYLL_ENV: production
 
@@ -65,20 +65,20 @@ jobs:
         find . -name "*.html" -type f | sort
       continue-on-error: true
 
+    - name: Upload artifact to GitHub Pages
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/upload-pages-artifact@v2
+      with:
+        path: './docs/_site'
+
     - name: Deploy to GitHub Pages
       if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: peaceiris/actions-gh-pages@v3
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./docs/_site
-        force_orphan: false
-        user_name: 'github-actions[bot]'
-        user_email: 'github-actions[bot]@users.noreply.github.com'
-        commit_message: 'Deploy documentation - ${{ github.event.head_commit.message }}'
+      id: deployment
+      uses: actions/deploy-pages@v3
 
     - name: Comment on Pull Request
       if: github.event_name == 'pull_request'
-      uses: actions/github-script@v6
+      uses: actions/github-script@v7
       with:
         script: |
           github.rest.issues.createComment({
