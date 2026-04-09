@@ -1,0 +1,17 @@
+source "https://rubygems.org"
+
+# GitHub Pages gem (includes Jekyll)
+gem "github-pages", "~> 228", group: :jekyll_plugins
+
+# Additional Jekyll plugins
+group :jekyll_plugins do
+  gem "jekyll-feed", "~> 0.17.0"
+  gem "jekyll-sitemap"
+  gem "jekyll-seo-tag"
+end
+
+# Windows compatibility
+gem "wdm", "~> 0.1.1", :install_if => Gem.win_platform?
+
+# Performance optimization
+gem "webrick", "~> 1.8"

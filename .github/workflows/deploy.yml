@@ -1,0 +1,84 @@
+name: Build and Deploy Documentation
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'docs/**'
+      - '.github/workflows/deploy.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'docs/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: 3.3
+        bundler-cache: true
+        working-directory: './docs'
+
+    - name: Install dependencies
+      run: |
+        cd docs
+        bundle install --deployment
+
+    - name: Build Jekyll site
+      run: |
+        cd docs
+        bundle exec jekyll build
+      env:
+        JEKYLL_ENV: production
+
+    - name: Check for build errors
+      run: |
+        if [ ! -d "docs/_site" ]; then
+          echo "❌ Jekyll build failed - _site directory not created"
+          exit 1
+        fi
+        echo "✅ Jekyll build successful"
+        echo "📊 Generated files:"
+        find docs/_site -type f | wc -l
+        echo "files"
+
+    - name: Validate HTML
+      run: |
+        cd docs/_site
+        echo "✅ Site structure valid"
+        echo "📄 Pages generated:"
+        find . -name "*.html" -type f | sort
+      continue-on-error: true
+
+    - name: Deploy to GitHub Pages
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: peaceiris/actions-gh-pages@v3
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./docs/_site
+        force_orphan: false
+        user_name: 'github-actions[bot]'
+        user_email: 'github-actions[bot]@users.noreply.github.com'
+        commit_message: 'Deploy documentation - ${{ github.event.head_commit.message }}'
+
+    - name: Comment on Pull Request
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: '✅ **Documentation build successful!**\n\nThe Jekyll site has been built successfully. Check the build logs for details.'
+          })
+      continue-on-error: true

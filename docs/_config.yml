@@ -1,0 +1,24 @@
+title: Discord Voice Telegram Notifier
+description: A Discord bot that sends real-time Telegram notifications for voice channel events
+baseurl: /discord-voice-telegram-notifier
+url: https://argelion14.github.io
+github_username: argelion14
+repository: argelion14/discord-voice-telegram-notifier
+
+# Build settings
+markdown: kramdown
+theme: minima
+
+# Exclude files from build
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+
+# Show excerpts on index
+show_excerpts: true
+
+# Plugins
+plugins:
+  - jekyll-feed
