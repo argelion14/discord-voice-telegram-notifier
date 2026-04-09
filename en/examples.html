@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examples | Discord Voice Telegram Notifier</title>
+    <meta name="description" content="A Discord bot that sends real-time Telegram notifications for voice channel events">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/style.css">
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/syntax.css">
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%235865F2'>🤖</text></svg>">
+  </head>
+  <body>
+    <nav class="site-header">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" href="/discord-voice-telegram-notifier/">
+        <span class="logo">🤖</span>
+        Discord Voice Telegram Notifier
+      </a>
+      
+      <div class="site-nav">
+        <div class="language-switcher">
+          
+            <span class="lang-active">EN</span>
+            <span class="lang-divider">|</span>
+            <a href="/discord-voice-telegram-notifier/esindex.html" class="lang-link">ES</a>
+          
+        </div>
+        
+        <ul class="nav-links">
+          
+            <li><a href="/discord-voice-telegram-notifier/en/" class="">Home</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/features.html" class="">Features</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/installation.html" class="">Installation</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/configuration.html" class="">Configuration</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/deployment.html" class="">Deployment</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/examples.html" class="active">Examples</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+    
+    <main class="page-content">
+      <div class="wrapper">
+        <h1 id="-examples-and-use-cases">📖 Examples and Use Cases</h1>
+
+<h2 id="-common-use-cases">💼 Common Use Cases</h2>
+
+<h3 id="gaming-communitiesservers">Gaming Communities/Servers</h3>
+
+<p><strong>Situation</strong>: Your community plays different games at different times.</p>
+
+<p><strong>Solution</strong>: Run the bot to know when people are connected without being on Discord all day.</p>
+
+<p><strong>Benefit</strong>: Never miss a group gaming session.</p>
+
+<pre><code class="language-env"># Bot in gaming server
+DISCORD_BOT_TOKEN=token_here
+TELEGRAM_BOT_TOKEN=token_here
+TELEGRAM_CHAT_ID=your_chat_id
+</code></pre>
+
+<h3 id="remote-work-teams">Remote Work Teams</h3>
+
+<p><strong>Situation</strong>: Your team has impromptu voice meetings and you want to be informed.</p>
+
+<p><strong>Solution</strong>: Bot notifies when someone creates or joins a meeting channel.</p>
+
+<p><strong>Benefit</strong>: Don’t miss important meetings.</p>
+
+<h3 id="education-servers">Education Servers</h3>
+
+<p><strong>Situation</strong>: You manage virtual classes on Discord.</p>
+
+<p><strong>Solution</strong>: Configure the bot to notify when students connect to voice sessions.</p>
+
+<p><strong>Benefit</strong>: Verify attendance through Telegram notifications.</p>
+
+<h3 id="community-monitoring">Community Monitoring</h3>
+
+<p><strong>Situation</strong>: You manage a large server and want to monitor activity.</p>
+
+<p><strong>Solution</strong>: Route all notifications to a private Telegram channel.</p>
+
+<p><strong>Benefit</strong>: Control panel of your server in one place.</p>
+
+<h2 id="-configuration-examples">🔧 Configuration Examples</h2>
+
+<h3 id="example-1-basic-bot">Example 1: Basic Bot</h3>
+
+<p>The simplest example - notify all voice events:</p>
+
+<pre><code class="language-env">DISCORD_BOT_TOKEN=123456789:ABCdef...
+TELEGRAM_BOT_TOKEN=1234567890:ABCdef...
+TELEGRAM_CHAT_ID=987654321
+</code></pre>
+
+<p><strong>Result</strong>: You’ll receive all voice notifications from the server.</p>
+
+<h3 id="example-2-server-filter">Example 2: Server Filter</h3>
+
+<p>Monitor only a specific server:</p>
+
+<pre><code class="language-env">DISCORD_BOT_TOKEN=your_token
+TELEGRAM_BOT_TOKEN=your_token
+TELEGRAM_CHAT_ID=your_chat
+DISCORD_GUILD_ID=12345678  # Server ID to monitor
+</code></pre>
+
+<p><strong>Result</strong>: Only notifications from the specified server.</p>
+
+<h3 id="example-3-notify-multiple-chats">Example 3: Notify Multiple Chats</h3>
+
+<p>Run multiple bot instances with different <code class="language-plaintext highlighter-rouge">TELEGRAM_CHAT_ID</code> values:</p>
+
+<p><strong>File <code class="language-plaintext highlighter-rouge">.env.production</code></strong>:</p>
+<pre><code class="language-env">DISCORD_BOT_TOKEN=token
+TELEGRAM_BOT_TOKEN=token
+TELEGRAM_CHAT_ID=1111111111  # Main channel
+</code></pre>
+
+<p><strong>File <code class="language-plaintext highlighter-rouge">.env.backup</code></strong>:</p>
+<pre><code class="language-env">DISCORD_BOT_TOKEN=token
+TELEGRAM_BOT_TOKEN=token
+TELEGRAM_CHAT_ID=2222222222  # Backup/logging
+</code></pre>
+
+<p>Run both:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">DISCORD_BOT_TOKEN</span><span class="o">=</span>... <span class="nv">TELEGRAM_BOT_TOKEN</span><span class="o">=</span>... <span class="nv">TELEGRAM_CHAT_ID</span><span class="o">=</span>... python bot.py &amp;
+<span class="nv">DISCORD_BOT_TOKEN</span><span class="o">=</span>... <span class="nv">TELEGRAM_BOT_TOKEN</span><span class="o">=</span>... <span class="nv">TELEGRAM_CHAT_ID</span><span class="o">=</span>... python bot.py &amp;
+</code></pre></div></div>
+
+<h2 id="-notification-examples">📱 Notification Examples</h2>
+
+<p>Here’s what real notifications look like in Telegram:</p>
+
+<h3 id="when-someone-joins">When someone joins</h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>👤 John joined #gaming
+Server: My Community
+Time: 10:30 AM
+</code></pre></div></div>
+
+<h3 id="when-someone-leaves">When someone leaves</h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>👤 Maria left #meeting
+Server: Work Team
+Time: 11:45 AM
+</code></pre></div></div>
+
+<h3 id="channel-switch">Channel switch</h3>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>👤 Carlos switched from #general-chat to #important-call
+Server: My Community
+Time: 02:15 PM
+</code></pre></div></div>
+
+<h2 id="-complete-workflow">🎯 Complete Workflow</h2>
+
+<h3 id="step-1-initial-setup">Step 1: Initial Setup</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/argelion14/discord-voice-telegram-notifier.git
+<span class="nb">cd </span>discord-voice-telegram-notifier
+pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt
+<span class="nb">cp</span> .env.example .env
+<span class="c"># Edit .env with your tokens</span>
+</code></pre></div></div>
+
+<h3 id="step-2-local-test">Step 2: Local Test</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python discord_telegram_bot.py
+</code></pre></div></div>
+
+<h3 id="step-3-verify-in-telegram">Step 3: Verify in Telegram</h3>
+
+<ol>
+  <li>Join a voice channel on Discord (where the bot has access)</li>
+  <li>Check your Telegram chat</li>
+  <li>You should receive a notification within seconds</li>
+</ol>
+
+<h3 id="step-4-deploy">Step 4: Deploy</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># If using Railway/Render, just git push</span>
+git add <span class="nb">.</span>
+git commit <span class="nt">-m</span> <span class="s2">"Configuration for deployment"</span>
+git push origin main
+</code></pre></div></div>
+
+<h3 id="step-5-continuous-monitoring">Step 5: Continuous Monitoring</h3>
+
+<ul>
+  <li>Access the service logs</li>
+  <li>Verify events are being captured</li>
+  <li>Occasionally test the bot by joining voice channels</li>
+</ul>
+
+<h2 id="-tips-and-tricks">💡 Tips and Tricks</h2>
+
+<h3 id="automate-notifications">Automate Notifications</h3>
+
+<p>Create scripts to automatically run the bot on startup:</p>
+
+<p><strong>In Linux/Mac</strong>, add to <code class="language-plaintext highlighter-rouge">crontab</code>:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>@reboot /home/user/my-bot/start.sh
+</code></pre></div></div>
+
+<h3 id="log-events">Log Events</h3>
+
+<p>Modify the bot to save an event log:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1"># In your bot instance
+</span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s">'voice_events.log'</span><span class="p">,</span> <span class="s">'a'</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="n">f</span><span class="p">.</span><span class="n">write</span><span class="p">(</span><span class="sa">f</span><span class="s">"</span><span class="si">{</span><span class="n">user</span><span class="si">}</span><span class="s"> joined </span><span class="si">{</span><span class="n">channel</span><span class="si">}</span><span class="s"> at </span><span class="si">{</span><span class="n">timestamp</span><span class="si">}</span><span class="se">\n</span><span class="s">"</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="integration-with-other-tools">Integration with Other Tools</h3>
+
+<p>Send notifications to multiple destinations:</p>
+<ul>
+  <li>Discord (webhook)</li>
+  <li>Slack (webhook)</li>
+  <li>Discord (this bot)</li>
+  <li>Telegram (this bot)</li>
+</ul>
+
+<h3 id="advanced-filters">Advanced Filters</h3>
+
+<p>Create different profiles based on criteria:</p>
+<ul>
+  <li>Time of day</li>
+  <li>Specific channel</li>
+  <li>Specific user</li>
+  <li>Specific server</li>
+</ul>
+
+<h2 id="-debugging">🐛 Debugging</h2>
+
+<p>If something doesn’t work:</p>
+
+<h3 id="enable-detailed-logs">Enable Detailed Logs</h3>
+
+<p>Modify the bot for more verbosity:</p>
+
+<div class="language-python highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kn">import</span> <span class="nn">logging</span>
+<span class="n">logging</span><span class="p">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="p">.</span><span class="n">DEBUG</span><span class="p">)</span>
+</code></pre></div></div>
+
+<h3 id="verify-tokens">Verify Tokens</h3>
+
+<p>Use the API directly:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Discord</span>
+curl <span class="nt">-X</span> GET https://discord.com/api/v10/users/@me <span class="se">\</span>
+  <span class="nt">-H</span> <span class="s2">"Authorization: Bot {token}"</span>
+
+<span class="c"># Telegram</span>
+curl https://api.telegram.org/bot<span class="o">{</span>token<span class="o">}</span>/getMe
+</code></pre></div></div>
+
+<h3 id="test-telegram-webhook">Test Telegram Webhook</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>curl <span class="nt">-X</span> POST https://api.telegram.org/bot<span class="o">{</span>token<span class="o">}</span>/sendMessage <span class="se">\</span>
+  <span class="nt">-d</span> <span class="s2">"chat_id={chat_id}&amp;text=Test"</span>
+</code></pre></div></div>
+
+<hr />
+
+<p>Need more help? Check the <a href="https://github.com/argelion14/discord-voice-telegram-notifier/issues">GitHub repository</a> to report issues.</p>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrapper">
+        <div class="footer-col-wrapper">
+          <div class="footer-col">
+            <h3>Discord Voice Telegram Notifier</h3>
+            <p>A Discord bot that sends real-time Telegram notifications for voice channel events</p>
+          </div>
+          <div class="footer-col">
+            <h3>Links</h3>
+            <ul class="social-media-list">
+              <li>
+                <a href="https://github.com/argelion14" target="_blank" rel="noopener">
+                  <svg class="svg-icon"><use xlink:href="/discord-voice-telegram-notifier/assets/minima-social-icons.svg#github"></use></svg>
+                  <span>GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

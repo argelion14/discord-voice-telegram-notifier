@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deployment | Discord Voice Telegram Notifier</title>
+    <meta name="description" content="A Discord bot that sends real-time Telegram notifications for voice channel events">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/style.css">
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/syntax.css">
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%235865F2'>🤖</text></svg>">
+  </head>
+  <body>
+    <nav class="site-header">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" href="/discord-voice-telegram-notifier/">
+        <span class="logo">🤖</span>
+        Discord Voice Telegram Notifier
+      </a>
+      
+      <div class="site-nav">
+        <div class="language-switcher">
+          
+            <span class="lang-active">EN</span>
+            <span class="lang-divider">|</span>
+            <a href="/discord-voice-telegram-notifier/esindex.html" class="lang-link">ES</a>
+          
+        </div>
+        
+        <ul class="nav-links">
+          
+            <li><a href="/discord-voice-telegram-notifier/en/" class="">Home</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/features.html" class="">Features</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/installation.html" class="">Installation</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/configuration.html" class="">Configuration</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/deployment.html" class="active">Deployment</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/examples.html" class="">Examples</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+    
+    <main class="page-content">
+      <div class="wrapper">
+        <h1 id="-deployment-guide">🚀 Deployment Guide</h1>
+
+<p>Here you’ll find different options for deploying the bot in the cloud.</p>
+
+<h2 id="-railway-recommended">🚂 Railway (Recommended)</h2>
+
+<p>Railway is the easiest option and has a generous free tier.</p>
+
+<h3 id="step-1-create-railway-account">Step 1: Create Railway Account</h3>
+
+<ol>
+  <li>Go to <a href="https://railway.app">railway.app</a></li>
+  <li>Click “Start Project”</li>
+  <li>Connect your GitHub account (or create one)</li>
+</ol>
+
+<h3 id="step-2-create-project">Step 2: Create Project</h3>
+
+<ol>
+  <li>Click “New Project”</li>
+  <li>Select “Deploy from GitHub Repo”</li>
+  <li>Authorize Railway on GitHub</li>
+  <li>Select the <code class="language-plaintext highlighter-rouge">discord-voice-telegram-notifier</code> repository</li>
+</ol>
+
+<h3 id="step-3-configure-environment-variables">Step 3: Configure Environment Variables</h3>
+
+<p>In Railway:</p>
+<ol>
+  <li>Go to “Variables”</li>
+  <li>Add your variables:
+    <ul>
+      <li><code class="language-plaintext highlighter-rouge">DISCORD_BOT_TOKEN</code></li>
+      <li><code class="language-plaintext highlighter-rouge">TELEGRAM_BOT_TOKEN</code></li>
+      <li><code class="language-plaintext highlighter-rouge">TELEGRAM_CHAT_ID</code></li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="step-4-configure-deployment">Step 4: Configure Deployment</h3>
+
+<ol>
+  <li>In “Settings”, look for “Start Command”</li>
+  <li>Make sure it’s configured to run the bot:
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>python discord_telegram_bot.py
+</code></pre></div>    </div>
+  </li>
+  <li>In “Deployment”, select the <code class="language-plaintext highlighter-rouge">main</code> branch</li>
+</ol>
+
+<h3 id="step-5-verify-deployment">Step 5: Verify Deployment</h3>
+
+<p>Once deployed:</p>
+<ul>
+  <li>Go to “Logs” to see the output</li>
+  <li>You should see: “Bot connected and ready”</li>
+  <li>Test the bot by having a user join a voice channel</li>
+</ul>
+
+<div class="alert alert-info">
+✅ **Railway Advantages:**
+- Free tier with $5/month
+- Automatic deployment on git push
+- Auto scaling
+- No credit card required to start
+</div>
+
+<h2 id="-render">🎨 Render</h2>
+
+<p>Render is another popular option with free hosting.</p>
+
+<h3 id="step-1-create-account">Step 1: Create Account</h3>
+
+<ol>
+  <li>Go to <a href="https://render.com">render.com</a></li>
+  <li>Create an account with GitHub</li>
+</ol>
+
+<h3 id="step-2-create-new-web-service">Step 2: Create New Web Service</h3>
+
+<ol>
+  <li>Click “New +”</li>
+  <li>Select “Web Service”</li>
+  <li>Connect your GitHub repository</li>
+</ol>
+
+<h3 id="step-3-configure">Step 3: Configure</h3>
+
+<p>Important fields:</p>
+<ul>
+  <li><strong>Name</strong>: discord-voice-notifier</li>
+  <li><strong>Environment</strong>: Python 3</li>
+  <li><strong>Build Command</strong>: <code class="language-plaintext highlighter-rouge">pip install -r requirements.txt</code></li>
+  <li><strong>Start Command</strong>: <code class="language-plaintext highlighter-rouge">python discord_telegram_bot.py</code></li>
+  <li><strong>Instance Type</strong>: Free</li>
+</ul>
+
+<h3 id="step-4-add-secrets">Step 4: Add Secrets</h3>
+
+<p>In the “Environmental Variables” section:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">DISCORD_BOT_TOKEN</code></li>
+  <li><code class="language-plaintext highlighter-rouge">TELEGRAM_BOT_TOKEN</code></li>
+  <li><code class="language-plaintext highlighter-rouge">TELEGRAM_CHAT_ID</code></li>
+</ul>
+
+<h3 id="step-5-deploy">Step 5: Deploy</h3>
+
+<p>Click “Create Web Service” and wait for deployment to complete.</p>
+
+<div class="alert alert-warning">
+⚠️ **Render Note**: The free tier puts the service to sleep after 15 minutes of inactivity. For continuous deployment, consider a paid plan.
+</div>
+
+<h2 id="-docker-on-your-own-vps">🐳 Docker on Your Own VPS</h2>
+
+<p>If you have your own server, you can deploy with Docker.</p>
+
+<h3 id="requirements">Requirements</h3>
+
+<ul>
+  <li>VPS with Docker installed</li>
+  <li>SSH access to the server</li>
+  <li>Basic terminal knowledge</li>
+</ul>
+
+<h3 id="step-1-connect-to-vps">Step 1: Connect to VPS</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>ssh user@your-vps-ip
+</code></pre></div></div>
+
+<h3 id="step-2-clone-repository">Step 2: Clone Repository</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd</span> /opt
+<span class="nb">sudo </span>git clone https://github.com/argelion14/discord-voice-telegram-notifier.git
+<span class="nb">cd </span>discord-voice-telegram-notifier
+</code></pre></div></div>
+
+<h3 id="step-3-create-env">Step 3: Create <code class="language-plaintext highlighter-rouge">.env</code></h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>nano .env
+</code></pre></div></div>
+
+<p>Add your variables and press Ctrl+X, Y, Enter to save.</p>
+
+<h3 id="step-4-run-with-docker-compose">Step 4: Run with Docker Compose</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>docker-compose up <span class="nt">-d</span>
+</code></pre></div></div>
+
+<p>To verify:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>docker-compose logs <span class="nt">-f</span>
+</code></pre></div></div>
+
+<h3 id="step-5-configure-auto-startup-optional">Step 5: Configure Auto-startup (Optional)</h3>
+
+<p>For the bot to restart automatically after reboots:</p>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>systemctl <span class="nb">enable </span>docker
+</code></pre></div></div>
+
+<p>Create a systemd file at <code class="language-plaintext highlighter-rouge">/etc/systemd/system/discord-bot.service</code>:</p>
+
+<div class="language-ini highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">[Unit]</span>
+<span class="py">Description</span><span class="p">=</span><span class="s">Discord Voice Telegram Notifier</span>
+<span class="py">After</span><span class="p">=</span><span class="s">docker.service</span>
+<span class="py">Requires</span><span class="p">=</span><span class="s">docker.service</span>
+
+<span class="nn">[Service]</span>
+<span class="py">WorkingDirectory</span><span class="p">=</span><span class="s">/opt/discord-voice-telegram-notifier</span>
+<span class="py">ExecStart</span><span class="p">=</span><span class="s">/usr/bin/docker-compose up -d</span>
+<span class="py">ExecStop</span><span class="p">=</span><span class="s">/usr/bin/docker-compose down</span>
+<span class="py">Restart</span><span class="p">=</span><span class="s">always</span>
+
+<span class="nn">[Install]</span>
+<span class="py">WantedBy</span><span class="p">=</span><span class="s">multi-user.target</span>
+</code></pre></div></div>
+
+<p>Then:</p>
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sudo </span>systemctl daemon-reload
+<span class="nb">sudo </span>systemctl <span class="nb">enable </span>discord-bot
+<span class="nb">sudo </span>systemctl start discord-bot
+</code></pre></div></div>
+
+<h2 id="️-other-options">☁️ Other Options</h2>
+
+<h3 id="heroku-deprecated">Heroku (Deprecated)</h3>
+
+<p>Heroku discontinued its free tier. Not recommended.</p>
+
+<h3 id="oracle-cloud-free">Oracle Cloud Free</h3>
+
+<p>Oracle offers a permanent free VM:</p>
+<ol>
+  <li>Go to <a href="https://www.oracle.com/cloud/free/">oracle.com/cloud/free</a></li>
+  <li>Create an account</li>
+  <li>Deploy the bot using Docker on the free VM</li>
+</ol>
+
+<h3 id="aws-google-cloud-azure">AWS, Google Cloud, Azure</h3>
+
+<p>All these platforms have “always free” options but require:</p>
+<ul>
+  <li>More complex configuration</li>
+  <li>Possible data costs</li>
+  <li>Recommended for advanced users</li>
+</ul>
+
+<h2 id="-options-comparison">📊 Options Comparison</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th>Cost</th>
+      <th>Ease</th>
+      <th>Uptime</th>
+      <th>Recommended</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Railway</td>
+      <td>$5/mo</td>
+      <td>⭐⭐⭐⭐⭐</td>
+      <td>99.9%</td>
+      <td>✅</td>
+    </tr>
+    <tr>
+      <td>Render</td>
+      <td>Free*</td>
+      <td>⭐⭐⭐⭐</td>
+      <td>95%</td>
+      <td>✅</td>
+    </tr>
+    <tr>
+      <td>Own VPS</td>
+      <td>$5-10/mo</td>
+      <td>⭐⭐</td>
+      <td>99%</td>
+      <td>⭐</td>
+    </tr>
+    <tr>
+      <td>Oracle Cloud</td>
+      <td>Free</td>
+      <td>⭐⭐</td>
+      <td>95%</td>
+      <td>⭐</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>*Render free sleeps after inactivity</p>
+
+<h2 id="-monitoring">🔍 Monitoring</h2>
+
+<p>After deployment, monitor:</p>
+
+<ul>
+  <li><strong>Logs</strong>: Regularly check bot logs</li>
+  <li><strong>Errors</strong>: Set up alerts for errors</li>
+  <li><strong>Uptime</strong>: Use a service like UptimeRobot to verify the bot is active</li>
+</ul>
+
+<h2 id="-troubleshooting">🆘 Troubleshooting</h2>
+
+<h3 id="bot-disconnects-constantly">Bot disconnects constantly</h3>
+
+<ul>
+  <li>Verify your Discord token is valid</li>
+  <li>Check the server’s internet connection</li>
+  <li>Increase timeout in code if necessary</li>
+</ul>
+
+<h3 id="not-receiving-notifications">Not receiving notifications</h3>
+
+<ul>
+  <li>Verify the bot is in the Discord server</li>
+  <li>Check that it has permissions to see voice channels</li>
+  <li>Verify the Telegram chat is valid</li>
+</ul>
+
+<h3 id="high-resource-consumption">High resource consumption</h3>
+
+<ul>
+  <li>This normally shouldn’t happen</li>
+  <li>If it does, report it to the repository with details</li>
+</ul>
+
+<hr />
+
+<p>Deployed successfully? Continue with <a href="/discord-voice-telegram-notifier/en/examples.html">Usage Examples</a>.</p>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrapper">
+        <div class="footer-col-wrapper">
+          <div class="footer-col">
+            <h3>Discord Voice Telegram Notifier</h3>
+            <p>A Discord bot that sends real-time Telegram notifications for voice channel events</p>
+          </div>
+          <div class="footer-col">
+            <h3>Links</h3>
+            <ul class="social-media-list">
+              <li>
+                <a href="https://github.com/argelion14" target="_blank" rel="noopener">
+                  <svg class="svg-icon"><use xlink:href="/discord-voice-telegram-notifier/assets/minima-social-icons.svg#github"></use></svg>
+                  <span>GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

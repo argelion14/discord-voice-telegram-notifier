@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Features | Discord Voice Telegram Notifier</title>
+    <meta name="description" content="A Discord bot that sends real-time Telegram notifications for voice channel events">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/style.css">
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/syntax.css">
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%235865F2'>🤖</text></svg>">
+  </head>
+  <body>
+    <nav class="site-header">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" href="/discord-voice-telegram-notifier/">
+        <span class="logo">🤖</span>
+        Discord Voice Telegram Notifier
+      </a>
+      
+      <div class="site-nav">
+        <div class="language-switcher">
+          
+            <span class="lang-active">EN</span>
+            <span class="lang-divider">|</span>
+            <a href="/discord-voice-telegram-notifier/esindex.html" class="lang-link">ES</a>
+          
+        </div>
+        
+        <ul class="nav-links">
+          
+            <li><a href="/discord-voice-telegram-notifier/en/" class="">Home</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/features.html" class="active">Features</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/installation.html" class="">Installation</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/configuration.html" class="">Configuration</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/deployment.html" class="">Deployment</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/examples.html" class="">Examples</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+    
+    <main class="page-content">
+      <div class="wrapper">
+        <h1 id="-bot-features">✨ Bot Features</h1>
+
+<h2 id="-real-time-notifications">🔔 Real-Time Notifications</h2>
+
+<p>The bot continuously monitors voice channels and sends instant Telegram notifications when:</p>
+
+<h3 id="someone-joins-a-voice-channel">Someone joins a voice channel</h3>
+<p>You’ll receive a message like:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>👤 John joined #general-voice
+</code></pre></div></div>
+
+<h3 id="someone-leaves-a-voice-channel">Someone leaves a voice channel</h3>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>👤 John left #general-voice
+</code></pre></div></div>
+
+<h3 id="someone-switches-voice-channels">Someone switches voice channels</h3>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>👤 John switched from #general-voice to #gaming
+</code></pre></div></div>
+
+<h2 id="-optional-filters">🎯 Optional Filters</h2>
+
+<p>You can create multiple bot instances with different configurations:</p>
+
+<ul>
+  <li><strong>By Server</strong>: Monitor only specific servers</li>
+  <li><strong>By User</strong>: Get notifications only for specific users</li>
+  <li><strong>Combined</strong>: Mix multiple filters for maximum flexibility</li>
+</ul>
+
+<h2 id="-asynchronous-architecture">⚡ Asynchronous Architecture</h2>
+
+<p>The bot is built with modern asynchronous technologies:</p>
+
+<ul>
+  <li><strong>discord.py</strong> - Asynchronous framework for Discord</li>
+  <li><strong>aiohttp</strong> - Asynchronous HTTP client for Telegram</li>
+  <li><strong>asyncio</strong> - Native support for concurrent operations</li>
+</ul>
+
+<p>This means the bot can handle multiple events simultaneously without blocking.</p>
+
+<h2 id="-security-first">🔒 Security First</h2>
+
+<ul>
+  <li><strong>Tokens in Environment Variables</strong> - Never stored in code</li>
+  <li><strong>Validation on Startup</strong> - Bot verifies all tokens are valid before running</li>
+  <li><strong>No Hardcoding</strong> - All configuration is external</li>
+</ul>
+
+<h2 id="-docker-and-cloud-ready">🐳 Docker and Cloud Ready</h2>
+
+<p>Includes:</p>
+
+<ul>
+  <li><strong>Official Dockerfile</strong> - Based on Python 3.11 slim</li>
+  <li><strong>docker-compose.yml</strong> - For quick local development</li>
+  <li><strong>GitHub Actions</strong> - Automatic image building to ghcr.io</li>
+  <li><strong>Railway Support</strong> - Pre-configured worker mode</li>
+</ul>
+
+<h2 id="-notification-information">📊 Notification Information</h2>
+
+<p>Each notification includes:</p>
+
+<ul>
+  <li>✅ Username</li>
+  <li>✅ Voice channel name</li>
+  <li>✅ Server (Discord) name</li>
+  <li>✅ Event timestamp</li>
+  <li>✅ Descriptive emoji for event type</li>
+</ul>
+
+<h2 id="-customizable-notifications">🎨 Customizable Notifications</h2>
+
+<p>While the bot comes with default messages, you can customize:</p>
+
+<ul>
+  <li>Message format</li>
+  <li>Telegram channels to send to</li>
+  <li>Which events to notify</li>
+</ul>
+
+<h2 id="-performance">📈 Performance</h2>
+
+<ul>
+  <li><strong>Lightweight</strong> - Minimal resource consumption</li>
+  <li><strong>Efficient</strong> - Uses events, not polling</li>
+  <li><strong>Scalable</strong> - Can handle large servers without issues</li>
+</ul>
+
+<h2 id="-fully-open-source">🌐 Fully Open Source</h2>
+
+<ul>
+  <li>Publicly available repository on GitHub</li>
+  <li>Well-documented code following PEP 8</li>
+  <li>Contributions welcome</li>
+  <li>MIT License</li>
+</ul>
+
+<hr />
+
+<p>Ready to install the bot? Continue with the <a href="/discord-voice-telegram-notifier/en/installation.html">Installation Guide</a>.</p>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrapper">
+        <div class="footer-col-wrapper">
+          <div class="footer-col">
+            <h3>Discord Voice Telegram Notifier</h3>
+            <p>A Discord bot that sends real-time Telegram notifications for voice channel events</p>
+          </div>
+          <div class="footer-col">
+            <h3>Links</h3>
+            <ul class="social-media-list">
+              <li>
+                <a href="https://github.com/argelion14" target="_blank" rel="noopener">
+                  <svg class="svg-icon"><use xlink:href="/discord-voice-telegram-notifier/assets/minima-social-icons.svg#github"></use></svg>
+                  <span>GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

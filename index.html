@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📖 Documentation Site | Discord Voice Telegram Notifier</title>
+    <meta name="description" content="A Discord bot that sends real-time Telegram notifications for voice channel events">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/style.css">
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/syntax.css">
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%235865F2'>🤖</text></svg>">
+  </head>
+  <body>
+    <nav class="site-header">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" href="/discord-voice-telegram-notifier/">
+        <span class="logo">🤖</span>
+        Discord Voice Telegram Notifier
+      </a>
+      
+      <div class="site-nav">
+        <div class="language-switcher">
+          
+            <span class="lang-active">EN</span>
+            <span class="lang-divider">|</span>
+            <a href="/discord-voice-telegram-notifier/esindex.html" class="lang-link">ES</a>
+          
+        </div>
+        
+        <ul class="nav-links">
+          
+            <li><a href="/discord-voice-telegram-notifier/en/" class="">Home</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/features.html" class="">Features</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/installation.html" class="">Installation</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/configuration.html" class="">Configuration</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/deployment.html" class="">Deployment</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/examples.html" class="">Examples</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+    
+    <main class="page-content">
+      <div class="wrapper">
+        <div class="home"><h1 class="page-heading">📖 Documentation Site</h1><h1 id="-documentation-site">📖 Documentation Site</h1>
+
+<p>This directory contains the Jekyll source code for the Discord Voice Telegram Notifier documentation website, automatically deployed to GitHub Pages.</p>
+
+<h2 id="-structure">📁 Structure</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docs/
+├── _config.yml           # Jekyll configuration
+├── _layouts/
+│   └── default.html     # Main layout template
+├── _includes/
+│   └── nav.html         # Navigation component
+├── assets/
+│   └── css/
+│       └── style.css    # Main stylesheet
+├── en/                  # English content
+│   ├── index.md
+│   ├── features.md
+│   ├── installation.md
+│   ├── configuration.md
+│   ├── deployment.md
+│   └── examples.md
+├── es/                  # Spanish content
+│   ├── index.md
+│   ├── caracteristicas.md
+│   ├── instalacion.md
+│   ├── configuracion.md
+│   ├── despliegue.md
+│   └── ejemplos.md
+└── Gemfile              # Ruby dependencies
+</code></pre></div></div>
+
+<h2 id="-local-development">🚀 Local Development</h2>
+
+<h3 id="prerequisites">Prerequisites</h3>
+
+<ul>
+  <li>Ruby 3.0+</li>
+  <li>Bundler</li>
+</ul>
+
+<h3 id="setup">Setup</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">cd </span>docs
+bundle <span class="nb">install</span>
+</code></pre></div></div>
+
+<h3 id="run-locally">Run Locally</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle <span class="nb">exec </span>jekyll serve
+</code></pre></div></div>
+
+<p>Visit <code class="language-plaintext highlighter-rouge">http://localhost:4000/discord-voice-telegram-notifier/</code> in your browser.</p>
+
+<h2 id="-customization">🎨 Customization</h2>
+
+<h3 id="styling">Styling</h3>
+
+<p>Edit <code class="language-plaintext highlighter-rouge">assets/css/style.css</code> to customize the appearance. The stylesheet uses CSS variables for easy theming:</p>
+
+<div class="language-css highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nd">:root</span> <span class="p">{</span>
+  <span class="py">--primary-color</span><span class="p">:</span> <span class="m">#5865F2</span><span class="p">;</span>     <span class="c">/* Discord Purple */</span>
+  <span class="py">--secondary-color</span><span class="p">:</span> <span class="m">#57F287</span><span class="p">;</span>   <span class="c">/* Discord Green */</span>
+  <span class="py">--text-dark</span><span class="p">:</span> <span class="m">#2C2F33</span><span class="p">;</span>
+  <span class="py">--text-light</span><span class="p">:</span> <span class="m">#72767D</span><span class="p">;</span>
+  <span class="py">--bg-light</span><span class="p">:</span> <span class="m">#FFFFFF</span><span class="p">;</span>
+  <span class="py">--bg-gray</span><span class="p">:</span> <span class="m">#F2F3F5</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="content">Content</h3>
+
+<p>Add new pages by creating markdown files with frontmatter:</p>
+
+<div class="language-markdown highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nn">---</span>
+<span class="na">layout</span><span class="pi">:</span> <span class="s">default</span>
+<span class="na">title</span><span class="pi">:</span> <span class="s">Page Title</span>
+<span class="na">lang</span><span class="pi">:</span> <span class="s">en</span>
+<span class="nn">---</span>
+
+<span class="gh"># Your Title</span>
+
+Your content here...
+</code></pre></div></div>
+
+<h3 id="navigation">Navigation</h3>
+
+<p>Update navigation links in <code class="language-plaintext highlighter-rouge">_includes/nav.html</code> when adding new pages.</p>
+
+<h2 id="-deployment">🔄 Deployment</h2>
+
+<p>The site is automatically deployed to GitHub Pages via GitHub Actions (<code class="language-plaintext highlighter-rouge">.github/workflows/deploy.yml</code>):</p>
+
+<ol>
+  <li><strong>Trigger</strong>: Push to <code class="language-plaintext highlighter-rouge">main</code> branch in <code class="language-plaintext highlighter-rouge">docs/**</code></li>
+  <li><strong>Build</strong>: Jekyll compiles the markdown and templates</li>
+  <li><strong>Deploy</strong>: Automatically pushed to the <code class="language-plaintext highlighter-rouge">gh-pages</code> branch</li>
+  <li><strong>Live</strong>: Site available at <code class="language-plaintext highlighter-rouge">https://argelion14.github.io/discord-voice-telegram-notifier/</code></li>
+</ol>
+
+<h3 id="workflow-steps">Workflow Steps</h3>
+
+<ul>
+  <li>✅ Checks out code</li>
+  <li>✅ Sets up Ruby environment</li>
+  <li>✅ Installs dependencies</li>
+  <li>✅ Builds Jekyll site</li>
+  <li>✅ Validates build output</li>
+  <li>✅ Deploys to GitHub Pages</li>
+  <li>✅ Comments on PRs with build status</li>
+</ul>
+
+<h2 id="-adding-content">📝 Adding Content</h2>
+
+<h3 id="english-pages">English Pages</h3>
+
+<ol>
+  <li>Create file in <code class="language-plaintext highlighter-rouge">en/</code> directory</li>
+  <li>Add frontmatter with <code class="language-plaintext highlighter-rouge">lang: en</code></li>
+  <li>Write markdown content</li>
+  <li>Navigation will auto-link</li>
+</ol>
+
+<h3 id="spanish-pages">Spanish Pages</h3>
+
+<ol>
+  <li>Create file in <code class="language-plaintext highlighter-rouge">es/</code> directory</li>
+  <li>Add frontmatter with <code class="language-plaintext highlighter-rouge">lang: es</code></li>
+  <li>Write markdown content (in Spanish)</li>
+  <li>Navigation will auto-link</li>
+</ol>
+
+<h3 id="best-practices">Best Practices</h3>
+
+<ul>
+  <li>Use clear, descriptive filenames</li>
+  <li>Include header hierarchy (H1, H2, etc.)</li>
+  <li>Add alt text for images</li>
+  <li>Link between related content</li>
+  <li>Use code blocks with language specification</li>
+</ul>
+
+<h2 id="-testing">🧪 Testing</h2>
+
+<h3 id="local-testing">Local Testing</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>bundle <span class="nb">exec </span>jekyll build
+<span class="c"># Check _site/ directory for generated files</span>
+</code></pre></div></div>
+
+<h3 id="link-checking">Link Checking</h3>
+
+<p>Manually verify all links work correctly in <code class="language-plaintext highlighter-rouge">_includes/nav.html</code> and content files.</p>
+
+<h3 id="responsive-testing">Responsive Testing</h3>
+
+<p>Test on multiple screen sizes (mobile, tablet, desktop) since the site is responsive.</p>
+
+<h2 id="-troubleshooting">🐛 Troubleshooting</h2>
+
+<h3 id="build-fails">Build Fails</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Clean cache</span>
+bundle <span class="nb">exec </span>jekyll clean
+bundle <span class="nb">exec </span>jekyll build
+</code></pre></div></div>
+
+<h3 id="dependencies-issues">Dependencies Issues</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Update gems</span>
+bundle update
+</code></pre></div></div>
+
+<h3 id="navigation-links-not-working">Navigation Links Not Working</h3>
+
+<ul>
+  <li>Check that <code class="language-plaintext highlighter-rouge">lang: en</code> or <code class="language-plaintext highlighter-rouge">lang: es</code> is set in frontmatter</li>
+  <li>Verify path matches actual file location</li>
+  <li>Ensure filenames don’t have spaces</li>
+</ul>
+
+<h2 id="-jekyll-resources">📚 Jekyll Resources</h2>
+
+<ul>
+  <li><a href="https://jekyllrb.com/docs/">Jekyll Official Docs</a></li>
+  <li><a href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll">GitHub Pages Jekyll Docs</a></li>
+  <li><a href="https://www.markdownguide.org/">Markdown Tutorial</a></li>
+</ul>
+
+<h2 id="-support">📞 Support</h2>
+
+<p>For issues with the documentation site, open an issue on the <a href="https://github.com/argelion14/discord-voice-telegram-notifier/issues">GitHub repository</a>.</p>
+
+<hr />
+
+<p><strong>Last Updated</strong>: November 2024<br />
+<strong>Status</strong>: ✅ Automated deployment active</p>
+</div>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrapper">
+        <div class="footer-col-wrapper">
+          <div class="footer-col">
+            <h3>Discord Voice Telegram Notifier</h3>
+            <p>A Discord bot that sends real-time Telegram notifications for voice channel events</p>
+          </div>
+          <div class="footer-col">
+            <h3>Links</h3>
+            <ul class="social-media-list">
+              <li>
+                <a href="https://github.com/argelion14" target="_blank" rel="noopener">
+                  <svg class="svg-icon"><use xlink:href="/discord-voice-telegram-notifier/assets/minima-social-icons.svg#github"></use></svg>
+                  <span>GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

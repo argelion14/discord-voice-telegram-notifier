@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Voice Telegram Notifier | Discord Voice Telegram Notifier</title>
+    <meta name="description" content="A Discord bot that sends real-time Telegram notifications for voice channel events">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/style.css">
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/syntax.css">
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%235865F2'>🤖</text></svg>">
+  </head>
+  <body>
+    <nav class="site-header">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" href="/discord-voice-telegram-notifier/">
+        <span class="logo">🤖</span>
+        Discord Voice Telegram Notifier
+      </a>
+      
+      <div class="site-nav">
+        <div class="language-switcher">
+          
+            <a href="/discord-voice-telegram-notifier/enindex.html" class="lang-link">EN</a>
+            <span class="lang-divider">|</span>
+            <span class="lang-active">ES</span>
+          
+        </div>
+        
+        <ul class="nav-links">
+          
+            <li><a href="/discord-voice-telegram-notifier/es/" class="active">Inicio</a></li>
+            <li><a href="/discord-voice-telegram-notifier/es/caracteristicas.html" class="">Características</a></li>
+            <li><a href="/discord-voice-telegram-notifier/es/instalacion.html" class="">Instalación</a></li>
+            <li><a href="/discord-voice-telegram-notifier/es/configuracion.html" class="">Configuración</a></li>
+            <li><a href="/discord-voice-telegram-notifier/es/despliegue.html" class="">Despliegue</a></li>
+            <li><a href="/discord-voice-telegram-notifier/es/ejemplos.html" class="">Ejemplos</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+    
+    <main class="page-content">
+      <div class="wrapper">
+        <div class="hero">
+  <h1>🤖 Discord Voice Telegram Notifier</h1>
+  <p>Un bot de Discord que envía notificaciones automáticas a Telegram cuando hay actividad en canales de voz</p>
+  <a href="/discord-voice-telegram-notifier/es/caracteristicas.html" class="btn">Conoce más</a>
+  <a href="https://github.com/argelion14/discord-voice-telegram-notifier" target="_blank" class="btn btn-secondary">Ver en GitHub</a>
+</div>
+
+<h2 id="-qué-es">🎯 ¿Qué es?</h2>
+
+<p><strong>Discord Voice Telegram Notifier</strong> es un bot de Discord que monitoreapermanentemente los canales de voz de tu servidor y te envía notificaciones a Telegram cada vez que:</p>
+
+<ul>
+  <li>✅ Un usuario se une a un canal de voz</li>
+  <li>✅ Un usuario abandona un canal de voz</li>
+  <li>✅ Un usuario cambia de canal de voz</li>
+</ul>
+
+<p>Perfecto para estar atento a la actividad de tu comunidad sin estar todo el día en Discord.</p>
+
+<h2 id="-inicio-rápido">🚀 Inicio Rápido</h2>
+
+<h3 id="requisitos-previos">Requisitos Previos</h3>
+<ul>
+  <li>Python 3.10 o superior</li>
+  <li>Token de bot de Discord</li>
+  <li>Token de bot de Telegram</li>
+  <li>ID del chat de Telegram</li>
+</ul>
+
+<h3 id="instalación-local">Instalación Local</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c"># Clonar el repositorio</span>
+git clone https://github.com/argelion14/discord-voice-telegram-notifier.git
+<span class="nb">cd </span>discord-voice-telegram-notifier
+
+<span class="c"># Instalar dependencias</span>
+pip <span class="nb">install</span> <span class="nt">-r</span> requirements.txt
+
+<span class="c"># Crear archivo .env con tus tokens</span>
+<span class="nb">cp</span> .env.example .env
+<span class="c"># Editar .env con tus credenciales</span>
+
+<span class="c"># Ejecutar el bot</span>
+python discord_telegram_bot.py
+</code></pre></div></div>
+
+<h3 id="con-docker">Con Docker</h3>
+
+<div class="language-bash highlighter-rouge"><div class="highlight"><pre class="highlight"><code>docker-compose up <span class="nt">-d</span>
+</code></pre></div></div>
+
+<h2 id="-características-principales">✨ Características Principales</h2>
+
+<ul>
+  <li>🔔 <strong>Notificaciones en Tiempo Real</strong> - Recibe actualizaciones instantáneamente</li>
+  <li>🎯 <strong>Filtros Opcionales</strong> - Puedes limitar a servidores o usuarios específicos</li>
+  <li>⚡ <strong>Asincrónico</strong> - Mediante <code class="language-plaintext highlighter-rouge">aiohttp</code> y <code class="language-plaintext highlighter-rouge">discord.py</code> para máximo rendimiento</li>
+  <li>🔒 <strong>Seguro</strong> - Manejo seguro de tokens mediante variables de entorno</li>
+  <li>🐳 <strong>Docker Ready</strong> - Contenedor listo para Railway, Render o tu propio VPS</li>
+  <li>📝 <strong>Fácil Configuración</strong> - Solo variables de entorno, nada de archivos complicados</li>
+</ul>
+
+<h2 id="-documentación">📚 Documentación</h2>
+
+<p>Selecciona un tema:</p>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 2rem;">
+  <a href="/discord-voice-telegram-notifier/es/caracteristicas.html" class="card" style="text-decoration: none; color: inherit;">
+    <h3>✨ Características</h3>
+    <p>Conoce todas las capacidades del bot y qué puede hacer por ti</p>
+  </a>
+  
+  <a href="/discord-voice-telegram-notifier/es/instalacion.html" class="card" style="text-decoration: none; color: inherit;">
+    <h3>⚙️ Instalación</h3>
+    <p>Guía paso a paso para instalar el bot localmente o con Docker</p>
+  </a>
+
+  <a href="/discord-voice-telegram-notifier/es/configuracion.html" class="card" style="text-decoration: none; color: inherit;">
+    <h3>🔑 Configuración</h3>
+    <p>Cómo obtener tus tokens y configurar las variables de entorno</p>
+  </a>
+
+  <a href="/discord-voice-telegram-notifier/es/despliegue.html" class="card" style="text-decoration: none; color: inherit;">
+    <h3>🚀 Despliegue</h3>
+    <p>Deploya el bot en Railway, Render, o tu propio servidor</p>
+  </a>
+
+  <a href="/discord-voice-telegram-notifier/es/ejemplos.html" class="card" style="text-decoration: none; color: inherit;">
+    <h3>📖 Ejemplos</h3>
+    <p>Casos de uso y ejemplos de cómo utilizar el bot</p>
+  </a>
+
+  <a href="https://github.com/argelion14/discord-voice-telegram-notifier" class="card" style="text-decoration: none; color: inherit;" target="_blank">
+    <h3>💻 Código Fuente</h3>
+    <p>Explora el código en GitHub y contribuye al proyecto</p>
+  </a>
+</div>
+
+<h2 id="-contribuciones">🤝 Contribuciones</h2>
+
+<p>¿Tienes ideas para mejorar el bot? Las contribuciones son bienvenidas. Consulta <a href="https://github.com/argelion14/discord-voice-telegram-notifier/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> para más detalles.</p>
+
+<h2 id="-licencia">📄 Licencia</h2>
+
+<p>Este proyecto está bajo la licencia MIT. Consulta <a href="https://github.com/argelion14/discord-voice-telegram-notifier/blob/main/LICENSE">LICENSE</a> para más detalles.</p>
+
+<h2 id="-seguridad">🔐 Seguridad</h2>
+
+<p>Para información sobre seguridad y vulnerabilidades, consulta <a href="https://github.com/argelion14/discord-voice-telegram-notifier/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrapper">
+        <div class="footer-col-wrapper">
+          <div class="footer-col">
+            <h3>Discord Voice Telegram Notifier</h3>
+            <p>A Discord bot that sends real-time Telegram notifications for voice channel events</p>
+          </div>
+          <div class="footer-col">
+            <h3>Enlaces</h3>
+            <ul class="social-media-list">
+              <li>
+                <a href="https://github.com/argelion14" target="_blank" rel="noopener">
+                  <svg class="svg-icon"><use xlink:href="/discord-voice-telegram-notifier/assets/minima-social-icons.svg#github"></use></svg>
+                  <span>GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

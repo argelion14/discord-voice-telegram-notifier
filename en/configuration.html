@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration | Discord Voice Telegram Notifier</title>
+    <meta name="description" content="A Discord bot that sends real-time Telegram notifications for voice channel events">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/style.css">
+    <link rel="stylesheet" href="/discord-voice-telegram-notifier/assets/css/syntax.css">
+    
+    <!-- Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%235865F2'>🤖</text></svg>">
+  </head>
+  <body>
+    <nav class="site-header">
+  <div class="wrapper">
+    <div class="site-header-inner">
+      <a class="site-title" href="/discord-voice-telegram-notifier/">
+        <span class="logo">🤖</span>
+        Discord Voice Telegram Notifier
+      </a>
+      
+      <div class="site-nav">
+        <div class="language-switcher">
+          
+            <span class="lang-active">EN</span>
+            <span class="lang-divider">|</span>
+            <a href="/discord-voice-telegram-notifier/esindex.html" class="lang-link">ES</a>
+          
+        </div>
+        
+        <ul class="nav-links">
+          
+            <li><a href="/discord-voice-telegram-notifier/en/" class="">Home</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/features.html" class="">Features</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/installation.html" class="">Installation</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/configuration.html" class="active">Configuration</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/deployment.html" class="">Deployment</a></li>
+            <li><a href="/discord-voice-telegram-notifier/en/examples.html" class="">Examples</a></li>
+          
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+    
+    <main class="page-content">
+      <div class="wrapper">
+        <h1 id="-bot-configuration">🔑 Bot Configuration</h1>
+
+<h2 id="get-tokens-and-credentials">Get Tokens and Credentials</h2>
+
+<p>You need three key elements:</p>
+
+<ol>
+  <li><strong>Discord Bot Token</strong></li>
+  <li><strong>Telegram Bot Token</strong></li>
+  <li><strong>Telegram Chat ID</strong></li>
+</ol>
+
+<h3 id="1️⃣-discord-bot-token">1️⃣ Discord Bot Token</h3>
+
+<h4 id="step-1-go-to-developer-portal">Step 1: Go to Developer Portal</h4>
+
+<p>Access <a href="https://discord.com/developers/applications">Discord Developer Portal</a></p>
+
+<h4 id="step-2-create-a-new-application">Step 2: Create a New Application</h4>
+
+<ul>
+  <li>Click “New Application”</li>
+  <li>Give it a name (e.g., “Voice Telegram Notifier”)</li>
+  <li>Accept the terms and create</li>
+</ul>
+
+<h4 id="step-3-go-to-bot-section">Step 3: Go to Bot Section</h4>
+
+<ul>
+  <li>In the left menu, select “Bot”</li>
+  <li>Click “Add Bot”</li>
+</ul>
+
+<h4 id="step-4-copy-the-token">Step 4: Copy the Token</h4>
+
+<ul>
+  <li>In the “TOKEN” section, click “Copy”</li>
+  <li>This is your <code class="language-plaintext highlighter-rouge">DISCORD_BOT_TOKEN</code></li>
+</ul>
+
+<div class="alert alert-warning">
+⚠️ **Important**: Never share this token. If you do accidentally, regenerate it immediately in the Developer Portal.
+</div>
+
+<h4 id="step-5-configure-bot-permissions">Step 5: Configure Bot Permissions</h4>
+
+<p>Under “OAuth2 &gt; Scopes”:</p>
+<ul>
+  <li>Select: <code class="language-plaintext highlighter-rouge">bot</code></li>
+</ul>
+
+<p>Under “OAuth2 &gt; Bot Permissions”:</p>
+<ul>
+  <li>Select: <code class="language-plaintext highlighter-rouge">Read Messages</code></li>
+  <li>Select: <code class="language-plaintext highlighter-rouge">View Channels</code></li>
+</ul>
+
+<h4 id="step-6-add-bot-to-your-server">Step 6: Add Bot to Your Server</h4>
+
+<ol>
+  <li>Copy the URL generated under “OAuth2 &gt; Scopes” (with <code class="language-plaintext highlighter-rouge">bot</code> selected)</li>
+  <li>Open the URL in your browser</li>
+  <li>Select your Discord server</li>
+  <li>Authorize the permissions</li>
+</ol>
+
+<h3 id="2️⃣-telegram-bot-token">2️⃣ Telegram Bot Token</h3>
+
+<h4 id="step-1-create-a-bot-on-telegram">Step 1: Create a Bot on Telegram</h4>
+
+<ol>
+  <li>Open Telegram</li>
+  <li>Search for <code class="language-plaintext highlighter-rouge">@BotFather</code></li>
+  <li>Start a conversation with <code class="language-plaintext highlighter-rouge">/start</code></li>
+  <li>Send the command <code class="language-plaintext highlighter-rouge">/newbot</code></li>
+</ol>
+
+<h4 id="step-2-follow-instructions">Step 2: Follow Instructions</h4>
+
+<p>BotFather will ask you for:</p>
+<ul>
+  <li><strong>Bot Name</strong>: E.g., “Discord Voice Notifier”</li>
+  <li><strong>Bot Username</strong>: E.g., “discord_voice_bot”</li>
+</ul>
+
+<h4 id="step-3-copy-the-token">Step 3: Copy the Token</h4>
+
+<p>BotFather will send you a token like:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>123456789:ABCdefGHIjklmnoPQRstuvwxyz
+</code></pre></div></div>
+
+<p>This is your <code class="language-plaintext highlighter-rouge">TELEGRAM_BOT_TOKEN</code>.</p>
+
+<div class="alert alert-warning">
+⚠️ **Important**: This token is secret. Do not share it publicly.
+</div>
+
+<h3 id="3️⃣-telegram-chat-id">3️⃣ Telegram Chat ID</h3>
+
+<h4 id="option-a-using-a-group-chat">Option A: Using a Group Chat</h4>
+
+<ol>
+  <li>Invite your bot to a Telegram group</li>
+  <li>Send any message to the bot (e.g., <code class="language-plaintext highlighter-rouge">/start</code>)</li>
+  <li>Open this URL in your browser:
+    <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/getUpdates
+</code></pre></div>    </div>
+    <p>Replace <code class="language-plaintext highlighter-rouge">{TELEGRAM_BOT_TOKEN}</code> with your token</p>
+  </li>
+  <li>Search in the JSON response for the <code class="language-plaintext highlighter-rouge">"chat"</code> section and copy the <code class="language-plaintext highlighter-rouge">"id"</code></li>
+  <li>This is your <code class="language-plaintext highlighter-rouge">TELEGRAM_CHAT_ID</code></li>
+</ol>
+
+<h4 id="option-b-using-a-private-chat">Option B: Using a Private Chat</h4>
+
+<ol>
+  <li>Write a message to your bot in private</li>
+  <li>Execute the URL above</li>
+  <li>Look for the <code class="language-plaintext highlighter-rouge">"from"</code> field and copy the <code class="language-plaintext highlighter-rouge">"id"</code></li>
+</ol>
+
+<p><strong>Note</strong>: For group chats, the ID will be negative (e.g., <code class="language-plaintext highlighter-rouge">-123456789</code>)</p>
+
+<h3 id="env-file"><code class="language-plaintext highlighter-rouge">.env</code> File</h3>
+
+<p>Once you have the three tokens, create a <code class="language-plaintext highlighter-rouge">.env</code> file in the project root:</p>
+
+<pre><code class="language-env"># Discord Bot Token
+DISCORD_BOT_TOKEN=123456789:ABCdefGHIjklmnoPQRstuvwxyz
+
+# Telegram Bot Token
+TELEGRAM_BOT_TOKEN=1234567890:ABCdefghijklmnopqrstuvwxyzABCdefghijk
+
+# Telegram Chat ID (can be private or group)
+TELEGRAM_CHAT_ID=-123456789
+</code></pre>
+
+<div class="alert alert-info">
+ℹ️ **Tip**: You can have multiple `.env` files for different configurations (servers, users, etc.) and switch between them.
+</div>
+
+<h2 id="optional-environment-variables">Optional Environment Variables</h2>
+
+<p>Beyond the three required variables, you can configure:</p>
+
+<h3 id="discord_guild_id-optional"><code class="language-plaintext highlighter-rouge">DISCORD_GUILD_ID</code> (Optional)</h3>
+
+<p>Limit the bot to notifying only about a specific server:</p>
+
+<pre><code class="language-env">DISCORD_GUILD_ID=1234567890
+</code></pre>
+
+<p>To get the server ID:</p>
+<ol>
+  <li>Enable “Developer Mode” in Discord (Settings &gt; Advanced)</li>
+  <li>Right-click the server</li>
+  <li>Select “Copy Server ID”</li>
+</ol>
+
+<h3 id="discord_user_id-optional"><code class="language-plaintext highlighter-rouge">DISCORD_USER_ID</code> (Optional)</h3>
+
+<p>Notify only about a specific user’s changes:</p>
+
+<pre><code class="language-env">DISCORD_USER_ID=9876543210
+</code></pre>
+
+<h3 id="multiple-filters">Multiple Filters</h3>
+
+<p>You can run several bot instances with different filter configurations by editing your configuration files.</p>
+
+<h2 id="configuration-validation">Configuration Validation</h2>
+
+<p>The bot will automatically validate your configuration on startup:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>✅ Discord Token valid
+✅ Telegram Token valid
+✅ Telegram chat valid
+✅ Configuration ready
+</code></pre></div></div>
+
+<p>If there are any errors, the bot will show you a descriptive message.</p>
+
+<h2 id="security">Security</h2>
+
+<div class="alert alert-info">
+**Security best practices:**
+
+- ✅ Use a local `.env` file, don't commit to repository
+- ✅ Regenerate tokens if shared accidentally
+- ✅ Use private chats on Telegram when possible
+- ✅ Review bot permissions in Discord regularly
+</div>
+
+<hr />
+
+<p>Have your tokens configured? Continue with the <a href="/discord-voice-telegram-notifier/en/installation.html">Installation Guide</a>.</p>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrapper">
+        <div class="footer-col-wrapper">
+          <div class="footer-col">
+            <h3>Discord Voice Telegram Notifier</h3>
+            <p>A Discord bot that sends real-time Telegram notifications for voice channel events</p>
+          </div>
+          <div class="footer-col">
+            <h3>Links</h3>
+            <ul class="social-media-list">
+              <li>
+                <a href="https://github.com/argelion14" target="_blank" rel="noopener">
+                  <svg class="svg-icon"><use xlink:href="/discord-voice-telegram-notifier/assets/minima-social-icons.svg#github"></use></svg>
+                  <span>GitHub</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
