@@ -7,16 +7,22 @@
       </a>
       
       <div class="site-nav">
-        <div class="language-switcher">
-          {% if page.lang == 'es' %}
-            <a href="{{ '/en' | relative_url }}index.html" class="lang-link">EN</a>
-            <span class="lang-divider">|</span>
-            <span class="lang-active">ES</span>
-          {% else %}
-            <span class="lang-active">EN</span>
-            <span class="lang-divider">|</span>
-            <a href="{{ '/es' | relative_url }}index.html" class="lang-link">ES</a>
-          {% endif %}
+        <div class="nav-controls">
+          <div class="language-switcher">
+            {% if page.lang == 'es' %}
+              <a href="{{ '/en/' | relative_url }}" class="lang-link">EN</a>
+              <span class="lang-divider">|</span>
+              <span class="lang-active">ES</span>
+            {% else %}
+              <span class="lang-active">EN</span>
+              <span class="lang-divider">|</span>
+              <a href="{{ '/es/' | relative_url }}" class="lang-link">ES</a>
+            {% endif %}
+          </div>
+          
+          <button id="theme-toggle" class="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <span class="theme-icon">🌙</span>
+          </button>
         </div>
         
         <ul class="nav-links">
@@ -40,3 +46,28 @@
     </div>
   </div>
 </nav>
+
+<script>
+  // Dark mode toggle functionality
+  const themeToggle = document.getElementById('theme-toggle');
+  const html = document.documentElement;
+  
+  // Check for saved theme preference or default to light mode
+  const currentTheme = localStorage.getItem('theme') || 'light';
+  html.setAttribute('data-theme', currentTheme);
+  updateThemeIcon(currentTheme);
+  
+  // Theme toggle event listener
+  themeToggle.addEventListener('click', function() {
+    const theme = html.getAttribute('data-theme');
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    
+    html.setAttribute('data-theme', newTheme);
+    localStorage.setItem('theme', newTheme);
+    updateThemeIcon(newTheme);
+  });
+  
+  function updateThemeIcon(theme) {
+    themeToggle.textContent = theme === 'light' ? '🌙' : '☀️';
+  }
+</script>

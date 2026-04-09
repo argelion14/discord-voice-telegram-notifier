@@ -20,6 +20,17 @@
   --transition: all 0.3s ease;
 }
 
+/* Dark Mode Theme */
+html[data-theme="dark"] {
+  --text-dark: #E0E0E0;
+  --text-light: #B0B0B0;
+  --bg-light: #1E1E1E;
+  --bg-gray: #2D2D2D;
+  --border-color: #3F3F3F;
+  --code-bg: #1E1E1E;
+  --code-text: #E0E0E0;
+}
+
 /* Base Styles */
 * {
   margin: 0;
@@ -37,6 +48,7 @@ body {
   line-height: 1.6;
   color: var(--text-dark);
   background-color: var(--bg-light);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 a {
@@ -131,6 +143,7 @@ blockquote {
   top: 0;
   z-index: 100;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .site-header-inner {
@@ -188,6 +201,45 @@ blockquote {
 
 .lang-divider {
   color: var(--border-color);
+}
+
+/* Navigation Controls */
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-dark);
+  font-size: 1.2rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  padding: 0;
+}
+
+.theme-toggle:hover {
+  background-color: var(--bg-gray);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.theme-icon {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.theme-toggle:active .theme-icon {
+  transform: rotate(180deg);
 }
 
 .nav-links {
@@ -415,6 +467,11 @@ tr:last-child td {
     width: 100%;
     flex-direction: column;
     gap: var(--spacing-md);
+  }
+
+  .nav-controls {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .nav-links {
