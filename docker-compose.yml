@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  discord-voice-notifier:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: discord-voice-telegram-notifier
+    restart: unless-stopped
+    environment:
+      # Discord Bot Token
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      
+      # Telegram Bot Token
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      
+      # Telegram Chat ID (group or private)
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+      
+      # Optional: Filter by specific Discord server (guild)
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      
+      # Optional: Filter by specific Discord user
+      DISCORD_USER_ID: ${DISCORD_USER_ID:-}
+      
+      # Python logging level
+      PYTHONUNBUFFERED: 1
+    
+    # Logs configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+        labels: "service=discord-voice-notifier"
+    
+    # Health check (optional)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import discord; print('Bot health check')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
