@@ -5,9 +5,11 @@ url: https://argelion14.github.io
 github_username: argelion14
 repository: argelion14/discord-voice-telegram-notifier
 
-# Build settings
+# Build settings  
 markdown: kramdown
 theme: minima
+# GitHub Pages configuration for private repositories
+# Deployed via Jekyll GitHub Pages workflow
 
 # Exclude files from build
 exclude:
