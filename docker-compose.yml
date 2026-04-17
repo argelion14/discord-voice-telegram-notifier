@@ -8,22 +8,16 @@ services:
     container_name: discord-voice-telegram-notifier
     restart: unless-stopped
     environment:
-      # Discord Bot Token
-      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      # Discord Bot Token (required)
+      DISCORD_TOKEN: ${DISCORD_TOKEN}
       
-      # Telegram Bot Token
+      # Telegram Bot Token (required)
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       
-      # Telegram Chat ID (group or private)
+      # Telegram Chat ID (required) - group or private chat
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
       
-      # Optional: Filter by specific Discord server (guild)
-      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
-      
-      # Optional: Filter by specific Discord user
-      DISCORD_USER_ID: ${DISCORD_USER_ID:-}
-      
-      # Python logging level
+      # Python buffering - disable for real-time logs
       PYTHONUNBUFFERED: 1
     
     # Logs configuration
