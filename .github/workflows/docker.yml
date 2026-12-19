@@ -8,7 +8,12 @@ on:
       - 'Dockerfile'
       - 'discord_telegram_bot.py'
       - 'requirements.txt'
-      - '.github/workflows/docker-push.yml'
+      - 'docker-compose.yml'
+      - 'requirements-dev.txt'
+      - 'tests/**'
+      - 'app/**'
+      - '.dockerignore'
+      - '.github/workflows/docker.yml'
 
 jobs:
   build-and-push:
@@ -20,6 +25,19 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pruebas y comprobación del contenedor
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m unittest discover -s tests
+          mkdir -p data
+          sudo chown 10001 data
+          docker compose up -d --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8080/health
+          docker compose down
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4

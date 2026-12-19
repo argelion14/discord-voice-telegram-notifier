@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% macro check(key, label) %}
+<label class="check"><input type="checkbox" name="{{ key }}" {% if c[key] %}checked{% endif %}>{{ label }}</label>
+{% endmacro %}
+{% macro secret(key, label) %}
+<label for="{{ key }}">{{ label }}</label>
+<div class="inline"><input id="{{ key }}" type="password" name="{{ key }}" value="{{ c[key] }}" maxlength="512" autocomplete="off">
+<button class="secondary" type="button" data-toggle="{{ key }}">Mostrar</button></div>
+{% endmacro %}
+{% block content %}
+<small>DISCORD → TELEGRAM</small>
+<h1>Actividad de voz</h1>
+<div class="grid">
+  <section><h2>Discord</h2>
+    <strong class="{{ 'ok' if bot.connected else 'pending' }}">● {{ "Conectado" if bot.connected else "Desconectado" }}</strong>
+    <p>{{ bot.error or ("Escuchando eventos de voz." if bot.connected else "Comprueba el token y actualiza el estado.") }}</p>
+    <a href="/">Actualizar estado ↻</a>
+  </section>
+  <section><h2>Telegram</h2>
+    <p class="{{ 'bad' if telegram.error }}">{{ telegram.error or "Sin errores registrados." }}</p>
+    <form method="post" action="/test">{{ token() }}<button class="secondary">Enviar notificación de prueba</button></form>
+    <p>Usa la configuración guardada.</p>
+  </section>
+</div>
+<form id="config" method="post" action="/save" autocomplete="off">
+  {{ token() }}
+  <section><h2>Conexiones</h2>
+    {{ secret("discord_token", "Token de Discord") }}
+    <div class="grid"><div>{{ secret("telegram_token", "Token de Telegram") }}</div>
+    <label>ID del chat de Telegram<input name="chat" value="{{ c.chat }}" placeholder="-1001234567890"></label></div>
+  </section>
+  <section><h2>Avisos</h2>
+    <div class="choices">{% for k, label in events.items() %}{{ check(k, label) }}{% endfor %}</div>
+    <div class="grid">
+      <label>Zona horaria<input name="timezone" value="{{ c.timezone }}" required></label>
+      <label>Formato de hora<input name="format" value="{{ c.format }}" required></label>
+      <label>Antirrebote en segundos<input type="number" min="0" max="86400" name="cooldown" value="{{ c.cooldown }}" required></label>
+      {{ check("silent", "Enviar sin sonido") }}
+    </div>
+    <p>El intervalo se aplica por servidor, usuario y tipo de evento. Usa 0 para desactivarlo.</p>
+  </section>
+  <section><h2>Filtros</h2>
+    <p>Separa los IDs con comas. Deja las listas vacías para quitar las restricciones. Los canales ignorados tienen prioridad.</p>
+    <div class="grid">{% for k, label in filters.items() %}
+      <label>{{ label }}<input name="{{ k }}" value="{{ c[k]|join(', ') }}"></label>
+    {% endfor %}</div>
+    {{ check("ignore_bots", "Ignorar bots") }}
+  </section>
+  <section><h2>Mensajes</h2>
+    <p>Variables disponibles</p>
+    <div class="choices">{% for v in variables %}<code>{{ '{' ~ v ~ '}' }}</code>{% endfor %}</div>
+    {% for k, label in events.items() %}
+    <label for="text_{{ k }}">{{ label }}</label>
+    <textarea id="text_{{ k }}" name="text_{{ k }}" maxlength="2000" required>{{ c['text_' ~ k] }}</textarea>
+    <button class="link" type="button" data-reset="text_{{ k }}" data-default="{{ defaults[k] }}">Restaurar mensaje original</button>
+    {% endfor %}
+  </section>
+  <div class="save"><button>Guardar configuración</button></div>
+</form>
+<section id="history">
+  <h2>Historial de envíos</h2>
+  <form class="inline" method="get" action="/#history"><label for="n">Últimos avisos</label>
+    <input id="n" type="number" min="1" max="500" name="n" value="{{ n }}" required>
+    <button class="secondary">Ver</button>
+  </form>
+  {% for sent, event, message in history %}
+  <article><time>{{ sent }} UTC</time> · {{ events.get(event, "Prueba") }}<div>{{ message }}</div></article>
+  {% else %}<p>Los avisos enviados aparecerán aquí.</p>{% endfor %}
+</section>
+<section id="account">
+  <h2>Cuenta de {{ user }}</h2>
+  <form method="post" action="/password">
+    {{ token() }}
+    <input type="hidden" name="user" value="{{ user }}" autocomplete="username">
+    <div class="grid">
+      <label>Contraseña actual<input type="password" name="current" required autocomplete="current-password"></label>
+      <label>Nueva contraseña (mín. 12)<input type="password" name="password" minlength="12" maxlength="256" required autocomplete="new-password"></label>
+    </div>
+    <button class="secondary">Cambiar contraseña</button>
+  </form>
+</section>
+{% endblock %}

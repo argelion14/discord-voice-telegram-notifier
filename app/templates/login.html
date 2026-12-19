@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login">
+  <small>DISCORD → TELEGRAM</small>
+  <h1>{{ "Configuración inicial" if setup else "Iniciar sesión" }}</h1>
+  <p>{{ "Crea la cuenta de administración para proteger el panel." if setup else "Accede para gestionar los avisos de voz." }}</p>
+  <form method="post" action="{{ '/setup' if setup else '/login' }}">
+    {{ token() }}
+    <label>Usuario<input name="user" maxlength="64" required autocomplete="username"></label>
+    <label>Contraseña<input type="password" name="password" minlength="12" maxlength="256" required
+      autocomplete="{{ 'new-password' if setup else 'current-password' }}"></label>
+    {% if setup %}<p>Mínimo 12 caracteres.</p>{% endif %}
+    <button>{{ "Crear administrador" if setup else "Entrar" }}</button>
+  </form>
+</section>
+{% endblock %}

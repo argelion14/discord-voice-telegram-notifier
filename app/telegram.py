@@ -1,0 +1,68 @@
+import asyncio
+import re
+import sqlite3
+
+import aiohttp
+
+
+class Telegram:
+    def __init__(self, db, session):
+        self.db = db
+        self.session = session
+        self.error = ""
+        self.queue = asyncio.Queue(200)
+        self.lock = asyncio.Lock()
+
+    def enqueue(self, event, message):
+        try:
+            self.queue.put_nowait((self.db.config, event, message))
+        except asyncio.QueueFull:
+            self.error = "Cola llena. Se ha descartado un aviso."
+
+    async def run(self):
+        while True:
+            item = await self.queue.get()
+            try:
+                await self.send(*item)
+            finally:
+                self.queue.task_done()
+
+    async def send(self, config, event, message):
+        async with self.lock:
+            token = config["telegram_token"]
+            chat = config["chat"]
+            if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token) or not chat:
+                self.error = "Revisa el token y el ID del chat de Telegram."
+                return False
+            url = f"https://api.telegram.org/bot{token}/sendMessage"
+            payload = {"chat_id": chat, "text": message[:4096],
+                       "disable_notification": config["silent"]}
+            for attempt in range(4):
+                if any(config[k] != self.db.config[k] for k in ("telegram_token", "chat")):
+                    return False
+                delay = 2 ** attempt
+                try:
+                    async with self.session.post(url, json=payload, allow_redirects=False) as response:
+                        status = response.status
+                        body = await response.json(content_type=None)
+                    if status == 200 and body.get("ok"):
+                        try:
+                            self.db.record(event, payload["text"])
+                        except sqlite3.Error:
+                            self.error = "Aviso enviado. No se pudo guardar el historial."
+                            return True
+                        self.error = ""
+                        return True
+                    self.error = f"Telegram rechazó la petición (HTTP {status})."
+                    if status == 429:
+                        delay = max(delay, int(body.get("parameters", {}).get("retry_after", 0)))
+                        if delay > 60:
+                            self.error = f"Telegram pide esperar {delay} segundos."
+                            return False
+                    elif status < 500 and status != 408:
+                        return False
+                except (aiohttp.ClientError, TimeoutError, ValueError, AttributeError, TypeError):
+                    self.error = "Sin respuesta válida de Telegram."
+                if attempt < 3:
+                    await asyncio.sleep(delay)
+            return False
