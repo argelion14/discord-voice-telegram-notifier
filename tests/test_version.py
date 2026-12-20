@@ -1,10 +1,32 @@
+import json
 import runpy
 import subprocess
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
 version_at = runpy.run_path(str(Path(__file__).parents[1] / ".github/scripts/version.py"))["version_at"]
+check_release = runpy.run_path(str(Path(__file__).parents[1] / ".github/scripts/check-release.py"))["check_release"]
+
+
+def test_partial_rerun_checks_current_releases():
+    def published(tag):
+        return {"tag_name": tag, "draft": False, "prerelease": False}
+
+    pages = [[published("v1.9.9"), dict(published("v3.0.0"), draft=True),
+              dict(published("v2.0.0"), prerelease=True), published("nightly")]]
+    with patch("subprocess.check_output") as api:
+        api.return_value = json.dumps(pages)
+        check_release("owner/repo", "1.10.0")
+        pages.append([published("v1.10.1")])
+        api.return_value = json.dumps(pages)
+        for version in ("1.10.0", "1.10.1"):
+            with pytest.raises(SystemExit, match="v1.10.1"):
+                check_release("owner/repo", version)
+        api.side_effect = subprocess.CalledProcessError(1, "gh")
+        with pytest.raises(subprocess.CalledProcessError):
+            check_release("owner/repo", "4.0.0")
 
 
 def test_semver(tmp_path, monkeypatch):

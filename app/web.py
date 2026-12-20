@@ -109,9 +109,11 @@ async def handle(action: str, request: Request):
             return redirect(request)
         elif action == "save":
             updated = config.parse(form)
-            reconnect = updated["discord_token"] != db.config["discord_token"]
+            token = updated["discord_token"]
+            task = state.bot.task
+            changed = token != db.config["discord_token"]
             db.save(updated)
-            if reconnect:
+            if changed or (token and task is not None and task.done()):
                 await state.bot.restart()
             return redirect(request, "Configuración guardada.")
         elif action == "test":

@@ -39,7 +39,7 @@ Los tokens y el chat se importan una sola vez al crear la configuración en SQLi
 ## Discord
 
 1. Crea una aplicación en el [Developer Portal](https://discord.com/developers/applications). En **Bot**, genera o restablece el token y cópialo al panel sin el prefijo Bot.
-2. En **Bot → Privileged Gateway Intents** activa **Server Members Intent** y guarda. El código solicita `guilds`, `voice_states` y `members`. Solo el último es privilegiado. Consulta la [guía de intents de discord.py](https://discordpy.readthedocs.io/en/stable/intents.html) si necesitas aprobación. No se requieren presencia ni contenido de mensajes.
+2. En **Bot → Privileged Gateway Intents** activa **Server Members Intent** y guarda. Si el bot se detuvo por este permiso, vuelve a guardar la configuración del panel con el mismo token para reconectar. El código solicita `guilds`, `voice_states` y `members`. Solo el último es privilegiado. Consulta la [guía de intents de discord.py](https://discordpy.readthedocs.io/en/stable/intents.html) si necesitas aprobación. No se requieren presencia ni contenido de mensajes.
 3. En **Installation** u **OAuth2 URL Generator** prepara la instalación en servidor con el ámbito `bot` y permiso **View Channels**. Abre el enlace y selecciona el servidor. Comprueba los permisos particulares de los canales privados que quieras vigilar.
 4. Activa el modo desarrollador en los ajustes avanzados de Discord. Usa el menú contextual de un servidor, canal o usuario para copiar su ID numérico.
 5. Guarda el token en el panel. Si cambia, se cierra el cliente anterior y se inicia otro sin reiniciar el contenedor. Pulsa **Actualizar estado** al cabo de unos segundos, después de guardar los cambios pendientes. Borrar el token desconecta el bot.
@@ -76,7 +76,7 @@ except Exception:
 - El antirrebote inicial es de 10 segundos por servidor, usuario y tipo de evento. Con 0 se desactiva. El modo silencioso activa `disable_notification`.
 - Las plantillas son texto plano. Admiten `{user}`, `{guild}`, `{time}`, `{channel}`, `{from_channel}` y `{to_channel}`. El canal principal es el destino o, al salir, el origen. Los extremos inexistentes quedan vacíos. Cada plantilla admite hasta 2000 caracteres y el resultado se corta a 4096.
 - Usa una zona IANA como `Europe/Madrid` o `America/Bogota` y un formato como `%d/%m/%Y %H:%M:%S %Z`. El historial muestra la fecha de envío en UTC y conserva los 500 últimos envíos correctos, incluidas las pruebas.
-- La cola en memoria admite 200 avisos. Se realizan hasta cuatro intentos ante fallos transitorios, con esperas de 1, 2 y 4 segundos. Para HTTP 429 se respeta la espera de Telegram hasta 60 segundos. Si pide más se abandona ese envío. Los mensajes pendientes pueden perderse al reiniciar o cambiar de destino. Un reintento tras un timeout puede duplicar un aviso. El último error de Telegram se borra al enviar correctamente.
+- La cola en memoria admite 200 avisos. Se realizan hasta cuatro intentos ante fallos transitorios, con esperas de 1, 2 y 4 segundos. Tras un HTTP 429, la cola y los envíos de prueba respetan la espera completa de Telegram. Si supera los 60 segundos o se agotan los intentos, se abandona el aviso actual y se mantiene la pausa para el siguiente. Los mensajes pendientes pueden perderse al reiniciar o cambiar de destino. Un reintento tras un timeout puede duplicar un aviso. El último error de Telegram se borra al enviar correctamente.
 
 ## Traefik y seguridad
 

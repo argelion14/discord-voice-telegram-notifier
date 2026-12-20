@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import os
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 import aiohttp
@@ -16,23 +16,45 @@ from .telegram import Telegram
 from .web import BASE, router
 
 # Avoid library diagnostics containing request URLs, headers or payloads.
-for name in ("discord", "aiohttp", "asyncio", "uvicorn.error", "uvicorn.access"):
+for name in ("discord", "aiohttp", "asyncio", "uvicorn.access"):
     logger = logging.getLogger(name)
     logger.handlers = [logging.NullHandler()]
     logger.propagate = False
 
 
+def safe_diagnostic(record):
+    # Uvicorn receives ASGI lifespan tracebacks as preformatted strings.
+    return not record.exc_info and "Traceback (most recent call last)" not in record.getMessage()
+
+
+startup_log = logging.getLogger("uvicorn.error")
+startup_log.addFilter(safe_diagnostic)
+
+
+@contextmanager
+def startup_step(hint):
+    try:
+        yield
+    except Exception as exc:  # noqa: BLE001 - sanitize every failure at this startup boundary
+        # Never pass exception text, configuration values or request data to logs.
+        explanation = f"Error de arranque ({type(exc).__name__}). {hint}"
+        startup_log.error(explanation)
+        raise RuntimeError(explanation) from None
+
+
 @asynccontextmanager
 async def lifespan(app):
     state = app.state
-    state.db = Database(state.folder / "config.db", state.cipher)
+    with startup_step("Revisa config.db, los permisos del volumen y la clave de cifrado original."):
+        state.db = Database(state.folder / "config.db", state.cipher)
     try:
-        if not state.db.admin():
-            user = os.getenv("ADMIN_USER", "").strip()
-            password = os.getenv("ADMIN_PASSWORD", "")
-            if user or password:
-                security.validate(user, password)
-                state.db.create(user, await security.digest(password))
+        with startup_step("Revisa ADMIN_USER (1–64 caracteres) y ADMIN_PASSWORD (12–256), o deja ambos vacíos."):
+            if not state.db.admin():
+                user = os.getenv("ADMIN_USER", "").strip()
+                password = os.getenv("ADMIN_PASSWORD", "")
+                if user or password:
+                    security.validate(user, password)
+                    state.db.create(user, await security.digest(password))
         state.attempts = security.Attempts()
         if os.getenv("SMOKE_TEST") == "1":
             state.telegram = Telegram(state.db, None)
@@ -58,9 +80,10 @@ def create_app():
     os.umask(0o077)
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     folder = Path(os.getenv("DATA_DIR") or "/data")
-    folder.mkdir(parents=True, exist_ok=True)
-    app.state.folder = folder
-    app.state.cipher, signing = security.keys(folder)
+    with startup_step("Revisa los permisos de DATA_DIR y la clave Fernet de SECRET_KEY o secret.key."):
+        folder.mkdir(parents=True, exist_ok=True)
+        app.state.folder = folder
+        app.state.cipher, signing = security.keys(folder)
     app.add_middleware(
         SessionMiddleware, secret_key=signing, session_cookie="voz", max_age=28800,
         same_site="strict", https_only=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true"),

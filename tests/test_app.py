@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 import tempfile
@@ -5,6 +6,7 @@ import unittest
 from types import SimpleNamespace as Obj
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
+import discord
 from fastapi.testclient import TestClient
 
 from app.bot import VoiceBot, notification
@@ -106,13 +108,40 @@ class Panel(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse(form)
 
+    def test_save_recovers_after_intent_error(self):
+        self.post("/setup", **self.creds)
+        state = self.app.state
+        form = {k: str(v) for k, v in state.db.config.items() if v}
+        form["discord_token"] = "fake"
+        with patch.object(discord.Client, "start", side_effect=discord.PrivilegedIntentsRequired(None)):
+            self.post("/save", **form)
+            self.assertTrue(state.bot.task.done())
+            self.assertIn("Server Members Intent", state.bot.error)
+        with patch.object(discord.Client, "start", new_callable=AsyncMock) as start:
+            self.post("/save", **form)
+            start.assert_awaited_once_with("fake", reconnect=True)
+
+    def test_safe_startup_errors(self):
+        for env, hint in [({"ADMIN_USER": "hidden-name", "ADMIN_PASSWORD": "hidden-pass"}, "ADMIN_PASSWORD"),
+                          ({"SECRET_KEY": "hidden-key"}, "SECRET_KEY")]:
+            with patch.dict(os.environ, env), self.assertLogs("uvicorn.error") as logs:
+                with self.assertRaisesRegex(RuntimeError, hint), TestClient(create_app()):
+                    self.fail("Startup should have failed")
+                self.assertIn(hint, logs.output[0])
+                self.assertNotIn("hidden-", str(logs.output))
+        with (
+            patch("app.main.Database", side_effect=OSError("sensitive-token")),
+            self.assertLogs("uvicorn.error") as logs,
+            self.assertRaisesRegex(RuntimeError, "config.db"),
+            TestClient(create_app()),
+        ):
+            self.fail("Startup should have failed")
+        self.assertIn("OSError", logs.output[0])
+        self.assertNotIn("sensitive-token", str(logs.output))
+
 
 class Events(unittest.IsolatedAsyncioTestCase):
     async def test_reconnect(self):
-        import asyncio
-
-        import discord
-
         calls = []
         ready = asyncio.Event()
 
@@ -163,10 +192,34 @@ class Events(unittest.IsolatedAsyncioTestCase):
         denied.json.return_value = {"ok": False}
         session.post.return_value.__aenter__.side_effect = [response, success, denied]
         telegram = Telegram(db, session)
-        with patch("app.telegram.asyncio.sleep", new_callable=AsyncMock) as sleep:
+        with patch("app.telegram.asyncio.sleep", new_callable=AsyncMock) as sleep, \
+                patch("app.telegram.monotonic", return_value=100):
             self.assertTrue(await telegram.send(c, "test", "hola"))
             sleep.assert_awaited_once_with(3)
             self.assertFalse(await telegram.send(c, "test", "error"))
         db.record.assert_called_once_with("test", "hola")
         self.assertIn("403", telegram.error)
         self.assertTrue(session.post.call_args.kwargs["json"]["disable_notification"])
+
+    async def test_shared_rate_limit(self):
+        for delays in ([120], [1, 2, 4, 30]):
+            c = dict(initial(), telegram_token="1:fake", chat="-4")
+            session = MagicMock()
+            telegram = Telegram(Obj(config=c, record=Mock()), session)
+            responses = []
+            for delay in delays:
+                response = AsyncMock(status=429)
+                response.json.return_value = {"parameters": {"retry_after": delay}}
+                responses.append(response)
+            success = AsyncMock(status=200)
+            success.json.return_value = {"ok": True}
+            session.post.return_value.__aenter__.side_effect = [*responses, success]
+            with patch("app.telegram.monotonic", return_value=100) as clock:
+                async def advance(seconds):
+                    clock.return_value += seconds
+
+                with patch("app.telegram.asyncio.sleep", side_effect=advance):
+                    self.assertFalse(await telegram.send(c, "join", "primero"))
+                    clock.return_value += 5
+                    self.assertTrue(await telegram.send(c, "test", "siguiente"))
+                    self.assertEqual(clock.return_value, 100 + sum(delays))

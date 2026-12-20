@@ -1,6 +1,7 @@
 import asyncio
 import re
 import sqlite3
+from time import monotonic
 
 import aiohttp
 
@@ -12,6 +13,7 @@ class Telegram:
         self.error = ""
         self.queue = asyncio.Queue(200)
         self.lock = asyncio.Lock()
+        self.retry_at = 0.0
 
     def enqueue(self, event, message):
         try:
@@ -41,6 +43,10 @@ class Telegram:
             payload = {"chat_id": chat, "text": message[:4096],
                        "disable_notification": config["silent"]}
             for attempt in range(4):
+                # The deadline belongs to the sender, even after the last attempt.
+                remaining = self.retry_at - monotonic()
+                if remaining > 0:
+                    await asyncio.sleep(remaining)
                 if any(config[k] != self.db.config[k] for k in ("telegram_token", "chat")):
                     return False
                 delay = 2 ** attempt
@@ -59,9 +65,11 @@ class Telegram:
                     self.error = f"Telegram rechazó la petición (HTTP {status})."
                     if status == 429:
                         delay = max(delay, int(body.get("parameters", {}).get("retry_after", 0)))
+                        self.retry_at = monotonic() + delay
+                        self.error = f"Telegram pide esperar {delay} segundos."
                         if delay > 60:
-                            self.error = f"Telegram pide esperar {delay} segundos."
                             return False
+                        continue
                     elif status < 500 and status != 408:
                         return False
                 except (aiohttp.ClientError, TimeoutError, ValueError, AttributeError, TypeError):

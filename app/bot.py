@@ -88,7 +88,7 @@ class VoiceBot:
                 self.error = "Discord rechazó el token."
                 return
             except discord.PrivilegedIntentsRequired:
-                self.error = "Activa Server Members Intent en Discord."
+                self.error = "Activa Server Members Intent en Discord y vuelve a guardar la configuración."
                 return
             except (discord.DiscordException, aiohttp.ClientError, OSError):
                 self.error = "Conexión interrumpida. Reintentando en 15 s."
