@@ -3,10 +3,11 @@ from pathlib import Path
 from urllib.parse import parse_qsl
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from . import config, security
+from .version import INTERVALS
 
 BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=BASE / "templates")
@@ -27,7 +28,16 @@ def login(request, revision):
 @router.get("/health")
 async def health(request: Request):
     request.app.state.db.conn.execute("SELECT 1")
-    return {"status": "ok"}
+    return {"status": "ok", "version": request.app.state.updates.current}
+
+
+@router.get("/api/version")
+async def version(request: Request):
+    state = request.app.state
+    admin = state.db.admin()
+    if not admin or request.session.get("revision") != admin[2]:
+        raise HTTPException(401, "Inicia sesión.")
+    return JSONResponse(state.updates.status(), headers={"Cache-Control": "no-store"})
 
 
 @router.get("/")
@@ -36,12 +46,15 @@ async def home(request: Request, n: int = 25):
     admin = state.db.admin()
     authenticated = admin and request.session.get("revision") == admin[2]
     context = {
+        "version": state.updates.status(),
         "csrf": request.session.setdefault("csrf", secrets.token_urlsafe(32)),
         "flash": request.session.pop("flash", None), "setup": not admin,
     }
     if authenticated:
         n = max(1, min(n, 500))
         context.update(c=state.db.config, bot=state.bot, telegram=state.telegram,
+                       updates=state.updates, intervals=INTERVALS,
+                       version_flash=request.session.pop("version_flash", None),
                        history=state.db.history(n), n=n, user=admin[0],
                        events=config.EVENTS, filters=config.FILTERS,
                        defaults=config.TEMPLATES, variables=config.VARIABLES)
@@ -116,6 +129,18 @@ async def handle(action: str, request: Request):
             if changed or (token and task is not None and task.done()):
                 await state.bot.restart()
             return redirect(request, "Configuración guardada.")
+        elif action == "updates":
+            if not state.updates.locked:
+                hours = form.get("hours", "")
+                if hours not in {str(n) for n in INTERVALS}:
+                    raise HTTPException(400, "Intervalo no válido.")
+                state.updates.configure("enabled" in form, int(hours), "notify" in form)
+                request.session["version_flash"] = "Preferencias guardadas."
+            return RedirectResponse("/#about", status_code=303)
+        elif action == "check-version":
+            error = await state.updates.check(manual=True)
+            request.session["version_flash"] = error or "Comprobación completada."
+            return RedirectResponse("/#about", status_code=303)
         elif action == "test":
             ok = await state.telegram.send(db.config, "test", "🔔 Prueba de voz · " + config.local_time(db.config))
             return redirect(request, "Prueba enviada." if ok else state.telegram.error or "Destino modificado.", not ok)

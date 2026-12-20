@@ -12,7 +12,7 @@
 <header><div class="wrap bar">
   <a class="brand" href="/"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Voz</a>
   {% if user %}
-  <nav><a href="#config">Configuración</a><a href="#history">Historial</a><a href="#account">Cuenta</a></nav>
+  <nav><a href="#config">Configuración</a><a href="#history">Historial</a><a href="#account">Cuenta</a><a href="#about">Acerca de</a></nav>
   <form method="post" action="/logout">{{ token() }}<button class="secondary">Salir</button></form>
   {% endif %}
 </div></header>
@@ -20,5 +20,11 @@
   {% if flash %}<p role="alert" class="notice {{ 'bad' if flash[1] }}">{{ flash[0] }}</p>{% endif %}
   {% block content %}{% endblock %}
 </main>
+<footer class="wrap version-footer">
+  Voz · {{ 'dev · Compilación de desarrollo' if version.current == 'dev' else 'ci' if version.current == 'ci' else 'v' ~ version.current }}
+  {% if version.update_available %}
+  · <a class="pending" href="{{ version.release_url }}" rel="noreferrer">Actualización disponible: v{{ version.latest }}</a>
+  {% endif %}
+</footer>
 </body>
 </html>

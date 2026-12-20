@@ -17,6 +17,10 @@ class Database:
             CREATE TABLE IF NOT EXISTS history (
                 id INTEGER PRIMARY KEY, sent TEXT DEFAULT CURRENT_TIMESTAMP,
                 event TEXT NOT NULL, message TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS updates (
+                scope TEXT PRIMARY KEY, body TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS update_notices (
+                repo TEXT, version TEXT, PRIMARY KEY(repo, version));
         """)
         row = self.conn.execute("SELECT body FROM settings").fetchone()
         if row:
@@ -36,6 +40,23 @@ class Database:
 
     def admin(self):
         return self.conn.execute("SELECT name, password, revision FROM admin").fetchone()
+
+    def updates(self, scope):
+        row = self.conn.execute("SELECT body FROM updates WHERE scope=?", (scope,)).fetchone()
+        return json.loads(row[0]) if row else {}
+
+    def save_updates(self, scope, data):
+        with self.conn:
+            self.conn.execute("REPLACE INTO updates VALUES (?, ?)", (scope, json.dumps(data)))
+
+    def notified(self, repo, version):
+        return self.conn.execute(
+            "SELECT 1 FROM update_notices WHERE repo=? AND version=?", (repo, version)
+        ).fetchone() is not None
+
+    def mark_notified(self, repo, version):
+        with self.conn:
+            self.conn.execute("INSERT OR IGNORE INTO update_notices VALUES (?, ?)", (repo, version))
 
     def create(self, user, encoded):
         with self.conn:

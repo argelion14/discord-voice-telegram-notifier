@@ -21,6 +21,7 @@ class Panel(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         env = patch.dict(os.environ, {
             "DATA_DIR": folder.name, "SECRET_KEY": "", "COOKIE_SECURE": "", "SMOKE_TEST": "",
+            "APP_VERSION": "dev", "UPDATE_CHECK_ENABLED": "",
             "ADMIN_USER": "", "ADMIN_PASSWORD": "", "DISCORD_TOKEN": "",
             "TELEGRAM_BOT_TOKEN": "123:initial", "TELEGRAM_CHAT_ID": "-1",
         })
@@ -51,7 +52,7 @@ class Panel(unittest.TestCase):
                 http.assert_not_called()
 
     def test_setup_security(self):
-        self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
+        self.assertEqual(self.client.get("/health").json(), {"status": "ok", "version": "dev"})
         page = self.client.get("/")
         self.assertIn("Configuración inicial", page.text)
         self.assertNotIn("123:initial", page.text)

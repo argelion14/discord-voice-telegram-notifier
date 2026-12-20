@@ -38,6 +38,48 @@ Puedes copiar `.env.example` a `.env` antes de arrancar. Restringe sus permisos 
 
 Los tokens y el chat se importan una sola vez al crear la configuración en SQLite. El panel prevalece incluso si dejas campos vacíos. Puedes retirar del entorno los valores iniciales y recrear el contenedor tras el alta. Conserva siempre la clave original. Si prefieres gestionarla fuera del volumen, genera una antes del primer inicio con `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` en un entorno con las dependencias instaladas. Guárdala de forma privada.
 
+## Versión y actualizaciones
+
+En **Acerca de** puedes ver la versión instalada, el repositorio, la fecha de compilación UTC y el commit corto. **Al día** significa que la instalación es igual o posterior a la última publicación compatible. **Actualización disponible** enlaza las notas. **No se pudo comprobar** muestra el motivo sin detener el bot. El pie de página también muestra la versión y los avisos de actualización.
+
+La imagen de GHCR recibe `APP_VERSION`, `APP_COMMIT`, `APP_BUILD_DATE` y `APP_REPOSITORY` mediante Buildx. Cuando compilas sin argumentos se muestra **Compilación de desarrollo** (`dev`). Las compilaciones `dev`, `ci` y el modo `SMOKE_TEST=1` no consultan GitHub.
+
+| Variable | Comportamiento |
+| --- | --- |
+| `APP_REPOSITORY` | Repositorio de GitHub en formato `owner/repo`. Por defecto, `argelion14/discord-voice-telegram-notifier`. |
+| `GITHUB_TOKEN` | Opcional. Solo se envía al API de GitHub. Para una publicación privada usa un token de lectura del contenido de ese repositorio. Nunca lo pongas en argumentos de compilación ni en Git. |
+| `UPDATE_CHECK_ENABLED` | Por defecto activado. `false` bloquea las consultas automáticas y manuales y los avisos de versión, incluso si se activaron en SQLite. |
+| `UPDATE_CHECK_INTERVAL_HOURS` | Intervalo inicial de 1, 6, 12 o 24 horas. Por defecto 6. Después de guardar las preferencias se aplica el intervalo del panel. |
+
+**Privacidad.** Para evitar incluso la primera consulta, establece `UPDATE_CHECK_ENABLED=false` en el entorno del contenedor antes de arrancarlo. En el Compose de este repositorio puedes ponerlo en `.env` y ejecutar `docker compose up -d --force-recreate`. Si usas otro Compose, añade la variable en `environment`. También puedes desactivar las comprobaciones en el panel y guardar las preferencias. Al quitar el bloqueo de entorno se vuelve a aplicar la preferencia guardada. Estas opciones no detienen los avisos de actividad de Discord.
+
+Las versiones estables consultan [la última release de GitHub](https://docs.github.com/en/rest/releases/releases#get-the-latest-release). Las preliminares comparan también las versiones de prueba entre las 100 publicaciones más recientes. Se aplica SemVer, sin contar el prefijo `v` ni los metadatos de compilación. La aplicación no envía la configuración de los bots a GitHub.
+
+El panel y `GET /api/version` (con sesión) leen la caché. `GET /health` es público y devuelve por ejemplo `{"status":"ok","version":"1.4.2"}`. SQLite conserva el resultado y el ETag por repositorio y canal. Las [peticiones condicionales](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api#use-conditional-requests-if-appropriate) autenticadas que reciben 304 no consumen cuota primaria. **Comprobar ahora** permite una consulta manual cada 60 segundos y respeta las esperas indicadas por GitHub. Si activas los avisos de actualización, se usa el chat y el modo silencioso configurados. Cada versión se marca en SQLite tras su envío correcto.
+
+### Actualización manual
+
+Haz una copia de seguridad antes de actualizar. Si usas GHCR con una versión fija, cambia primero el tag de la imagen en tu Compose. Con un tag móvil como `latest` basta con ejecutar en el servidor el comando que puedes copiar desde el panel.
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+El Compose de este repositorio compila el código local. En ese caso actualiza el código y ejecuta `docker compose up -d --build`. El panel no ejecuta comandos ni necesita acceso al socket de Docker.
+
+### Probar los tres estados sin Internet
+
+Con Python 3.12 y las dependencias instaladas, ejecuta desde la raíz uno de estos comandos cada vez. Abre `http://127.0.0.1:8081`, crea un administrador temporal y entra en **Acerca de**. Usa Ctrl+C entre pruebas. Cada ejecución utiliza una base temporal, sin tus credenciales, y simula GitHub. No introduzcas tokens reales.
+
+```bash
+# Actualización disponible
+python -m scripts.preview_version --current 0.0.1 --latest 1.5.0
+# Al día
+python -m scripts.preview_version --current 1.5.0 --latest 1.5.0
+# No se pudo comprobar
+python -m scripts.preview_version --offline
+```
+
 ## Discord
 
 1. Crea una aplicación en el [Developer Portal](https://discord.com/developers/applications). En **Bot**, genera o restablece el token y cópialo al panel sin el prefijo Bot.

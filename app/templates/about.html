@@ -1,0 +1,59 @@
+<section id="about">
+  <h2>Acerca de</h2>
+  {% if version_flash %}<p role="status" class="notice">{{ version_flash }}</p>{% endif %}
+  <dl class="build-info">
+    <div><dt>Versión</dt><dd class="choices">
+      {% if version.current == 'dev' %}dev · Compilación de desarrollo
+      {% elif version.current == 'ci' %}ci · Compilación de prueba
+      {% else %}
+        <strong>v{{ version.current }}</strong>
+        {% if updates.enabled %}
+          {% if version.error %}<span class="status unknown">No se pudo comprobar</span>
+          {% elif version.update_available %}
+            <a class="status pending" href="{{ version.release_url }}" rel="noreferrer">Actualización disponible: v{{ version.latest }}</a>
+          {% elif version.checked_at %}<span class="status ok">Al día</span>
+          {% else %}<span class="status unknown">Comprobación pendiente</span>{% endif %}
+        {% endif %}
+      {% endif %}
+    </dd></div>
+    {% if updates.repo %}
+    <div><dt>Repositorio</dt><dd><a href="https://github.com/{{ updates.repo }}" rel="noreferrer">{{ updates.repo }}</a></dd></div>
+    {% endif %}
+    <div><dt>Compilación</dt><dd>{{ updates.built or "Fecha desconocida" }}</dd></div>
+    <div><dt>Commit</dt><dd>{{ updates.commit or "Desconocido" }}</dd></div>
+    {% if version.checked_at %}
+    <div><dt>Última consulta</dt><dd><time datetime="{{ version.checked_at }}">{{ version.checked_at }}</time></dd></div>
+    {% endif %}
+    {% if version.release_url and not version.error %}
+    <div><dt>Última publicación</dt><dd><a href="{{ version.release_url }}" rel="noreferrer">Notas de v{{ version.latest }} ↗</a></dd></div>
+    {% endif %}
+  </dl>
+  {% if version.error and version.error != version_flash %}<p class="unknown">{{ version.error }}</p>{% endif %}
+  {% if version.update_available %}
+    <div class="upgrade">
+      <code id="upgrade-command">docker compose pull &amp;&amp; docker compose up -d</code>
+      <button class="secondary" type="button" id="copy-command" aria-live="polite">Copiar</button>
+    </div>
+    <p>Ejecuta el comando en el servidor si usas una imagen publicada. Si has fijado un tag, cambia primero la versión en tu Compose. Este panel no instala actualizaciones.</p>
+  {% endif %}
+  {% if updates.active %}
+    <form method="post" action="/check-version">{{ token() }}<button class="secondary">Comprobar ahora</button></form>
+  {% endif %}
+  <form method="post" class="update-settings" action="/updates">
+    {{ token() }}
+    <h3>Ajustes de actualización</h3>
+    {% if updates.locked or updates.smoke %}
+      <p>Comprobaciones desactivadas por la configuración del contenedor.</p>
+    {% else %}
+      <label class="check"><input type="checkbox" role="switch" name="enabled" {% if updates.settings.enabled %}checked{% endif %}>Comprobar actualizaciones automáticamente</label>
+      <label>Intervalo de comprobación
+        <select name="hours">
+          {% for h in intervals %}<option value="{{ h }}" {% if updates.settings.hours == h %}selected{% endif %}>{{ h }} h</option>{% endfor %}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" role="switch" name="notify" {% if updates.settings.notify %}checked{% endif %}>Avisarme por Telegram cuando haya una versión nueva</label>
+      <p>Si desactivas las comprobaciones, se detienen las consultas a GitHub y los avisos de versión.</p>
+      <button>Guardar preferencias</button>
+    {% endif %}
+  </form>
+</section>
