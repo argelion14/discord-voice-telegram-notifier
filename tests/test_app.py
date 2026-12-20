@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, Mock, patch
 from fastapi.testclient import TestClient
 
 from app.bot import VoiceBot, notification
-from app.config import initial, parse, EVENTS
+from app.config import EVENTS, initial, parse
 from app.main import create_app
 from app.telegram import Telegram
 
@@ -18,7 +18,7 @@ class Panel(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         env = patch.dict(os.environ, {
-            "DATA_DIR": folder.name, "SECRET_KEY": "", "COOKIE_SECURE": "",
+            "DATA_DIR": folder.name, "SECRET_KEY": "", "COOKIE_SECURE": "", "SMOKE_TEST": "",
             "ADMIN_USER": "", "ADMIN_PASSWORD": "", "DISCORD_TOKEN": "",
             "TELEGRAM_BOT_TOKEN": "123:initial", "TELEGRAM_CHAT_ID": "-1",
         })
@@ -32,6 +32,21 @@ class Panel(unittest.TestCase):
         page = self.client.get("/")
         data["csrf"] = re.search('name="csrf" value="([^"]+)"', page.text)[1]
         return self.client.post(url, data=data)
+
+    def test_smoke_without_integrations(self):
+        self.post("/setup", **self.creds)
+        with patch.dict(os.environ, SMOKE_TEST="1"), patch("app.main.aiohttp.ClientSession") as http:
+            smoke = create_app()
+            with TestClient(smoke) as client:
+                self.client = client
+                self.assertEqual(client.get("/health").status_code, 200)
+                self.post("/login", **self.creds)
+                form = {k: str(v) for k, v in smoke.state.db.config.items() if v}
+                form["discord_token"] = "fake"
+                self.assertIn("guardada", self.post("/save", **form).text)
+                self.assertIsNone(smoke.state.bot.task)
+                self.assertIn("Telegram desactivado", self.post("/test").text)
+                http.assert_not_called()
 
     def test_setup_security(self):
         self.assertEqual(self.client.get("/health").json(), {"status": "ok"})
@@ -95,6 +110,7 @@ class Panel(unittest.TestCase):
 class Events(unittest.IsolatedAsyncioTestCase):
     async def test_reconnect(self):
         import asyncio
+
         import discord
 
         calls = []

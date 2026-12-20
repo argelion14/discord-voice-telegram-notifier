@@ -10,7 +10,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
-      - "D:/REPOS/discord-voice-telegram-notifier/data:/data"
+      - ./data:/data
     environment:
       DISCORD_TOKEN: ${DISCORD_TOKEN:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}

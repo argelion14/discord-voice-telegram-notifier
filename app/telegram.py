@@ -28,6 +28,9 @@ class Telegram:
                 self.queue.task_done()
 
     async def send(self, config, event, message):
+        if self.session is None:
+            self.error = "Telegram desactivado durante la prueba."
+            return False
         async with self.lock:
             token = config["telegram_token"]
             chat = config["chat"]

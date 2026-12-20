@@ -97,10 +97,11 @@ Usa Python 3.12 y un solo proceso. Desde la raíz en Linux o macOS ejecuta lo si
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
+ruff check .
+python -m pytest -q
 DATA_DIR=./data python discord_telegram_bot.py
 ```
 
 En PowerShell usa `$env:DATA_DIR="./data"` antes de ejecutar el script. Las pruebas utilizan directorios temporales y simulan las APIs externas. No arranques otra instancia contra el mismo volumen. Para comprobar el recorrido real, entra en un canal vigilado, cambia a otro y desconéctate. Verifica los tres mensajes en el chat y en el historial.
 
-El flujo `.github/workflows/docker.yml` ejecuta las pruebas, arranca Compose y comprueba la salud antes de construir y publicar en GHCR al enviar cambios relevantes a `main`. Requiere permiso de escritura de paquetes para `GITHUB_TOKEN`. El repositorio original también contiene un flujo independiente de Docker Hub que requiere sus propios secretos.
+El [procedimiento de CI/CD](CI-CD.md) explica cómo proteger `main`, ejecutar una simulación y configurar GHCR. Cada push a `main` espera al CI de ese commit antes de preparar la release. Docker Hub queda como opción manual independiente.

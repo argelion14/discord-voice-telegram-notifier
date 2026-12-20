@@ -34,6 +34,11 @@ async def lifespan(app):
                 security.validate(user, password)
                 state.db.create(user, await security.digest(password))
         state.attempts = security.Attempts()
+        if os.getenv("SMOKE_TEST") == "1":
+            state.telegram = Telegram(state.db, None)
+            state.bot = VoiceBot(state.db, state.telegram)
+            yield
+            return
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as session:
             state.telegram = Telegram(state.db, session)
             state.bot = VoiceBot(state.db, state.telegram)

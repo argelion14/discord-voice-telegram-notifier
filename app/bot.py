@@ -1,6 +1,8 @@
 import asyncio
+import os
 import time
 
+import aiohttp
 import discord
 
 from .config import SLOT, local_time
@@ -65,7 +67,7 @@ class VoiceBot:
             self.client = self.task = None
             self.error = ""
             token = self.db.config["discord_token"]
-            if token and not stop:
+            if token and not stop and os.getenv("SMOKE_TEST") != "1":
                 self.task = asyncio.create_task(self.run(token))
 
     async def run(self, token):
@@ -88,7 +90,7 @@ class VoiceBot:
             except discord.PrivilegedIntentsRequired:
                 self.error = "Activa Server Members Intent en Discord."
                 return
-            except Exception:
+            except (discord.DiscordException, aiohttp.ClientError, OSError):
                 self.error = "Conexión interrumpida. Reintentando en 15 s."
             finally:
                 self.client = None
