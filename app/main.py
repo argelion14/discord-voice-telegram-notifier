@@ -13,6 +13,7 @@ from . import security
 from .bot import VoiceBot
 from .db import Database
 from .telegram import Telegram
+from .version import Updates
 from .web import BASE, router
 
 # Avoid library diagnostics containing request URLs, headers or payloads.
@@ -59,18 +60,22 @@ async def lifespan(app):
         if os.getenv("SMOKE_TEST") == "1":
             state.telegram = Telegram(state.db, None)
             state.bot = VoiceBot(state.db, state.telegram)
+            state.updates = Updates(state.db, state.telegram)
             yield
             return
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as session:
             state.telegram = Telegram(state.db, session)
             state.bot = VoiceBot(state.db, state.telegram)
+            state.updates = Updates(state.db, state.telegram, getattr(state, "update_transport", None))
             worker = asyncio.create_task(state.telegram.run())
+            monitor = asyncio.create_task(state.updates.run())
             try:
                 await state.bot.restart()
                 yield
             finally:
                 worker.cancel()
-                await asyncio.gather(worker, return_exceptions=True)
+                monitor.cancel()
+                await asyncio.gather(worker, monitor, return_exceptions=True)
                 await state.bot.restart(stop=True)
     finally:
         state.db.conn.close()

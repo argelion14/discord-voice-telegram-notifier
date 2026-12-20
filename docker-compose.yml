@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   discord-voice-notifier:
     build:
@@ -19,6 +17,10 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SECRET_KEY: ${SECRET_KEY:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-}
+      APP_REPOSITORY: ${APP_REPOSITORY:-argelion14/discord-voice-telegram-notifier}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      UPDATE_CHECK_ENABLED: ${UPDATE_CHECK_ENABLED:-}
+      UPDATE_CHECK_INTERVAL_HOURS: ${UPDATE_CHECK_INTERVAL_HOURS:-}
       PYTHONUNBUFFERED: 1
     # labels:
     #   - "traefik.enable=true"

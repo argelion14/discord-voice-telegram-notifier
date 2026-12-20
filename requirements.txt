@@ -7,3 +7,5 @@ cryptography==51.0.1
 argon2-cffi==25.1.0
 itsdangerous==2.2.0
 tzdata==2026.6
+httpx==0.29.0
+semver==3.2.2

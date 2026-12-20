@@ -64,7 +64,7 @@
     <button class="secondary">Ver</button>
   </form>
   {% for sent, event, message in history %}
-  <article><time>{{ sent }} UTC</time> · {{ events.get(event, "Prueba") }}<div>{{ message }}</div></article>
+  <article><time>{{ sent }} UTC</time> · {{ "Actualización" if event == "update" else events.get(event, "Prueba") }}<div>{{ message }}</div></article>
   {% else %}<p>Los avisos enviados aparecerán aquí.</p>{% endfor %}
 </section>
 <section id="account">
@@ -79,4 +79,5 @@
     <button class="secondary">Cambiar contraseña</button>
   </form>
 </section>
+{% include "about.html" %}
 {% endblock %}
