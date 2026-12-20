@@ -1,0 +1,305 @@
+---
+import Copy from "./Copy.astro";
+const demo = Astro.props.demo;
+const t = (a: string, b: string) =>
+  Astro.locals.starlightRoute.lang === "es" ? a : b;
+const events = [
+  ["join", t("Entrada", "Join")],
+  ["move", t("Traslado", "Move")],
+  ["leave", t("Salida", "Leave")],
+];
+const rooms = ["General", "Minecraft", "AFK"];
+const users = ["Luna", "Nico", "Kai"];
+const guilds = ["Gaming Club", "Café Discord"];
+const choices = demo
+  ? ([
+      ["user", t("Usuario", "User"), users],
+      ["guild", t("Servidor", "Server"), guilds],
+      ["from", t("Origen", "From"), rooms],
+      ["to", t("Destino", "To"), rooms],
+    ] as const)
+  : [];
+---
+
+<div class="not-content toolbox">
+  <form
+    id="messages"
+    data-mode={demo ? "demo" : "simulator"}
+    autocomplete="off"
+  >
+    {demo && (
+      <>
+        <div class="line">
+          <strong>{t("Actividad de voz", "Voice activity")}</strong>
+          <span class="badge">{t("Simulación", "Simulation")}</span>
+        </div>
+        <fieldset>
+          <legend>{t("Eventos activos", "Enabled events")}</legend>
+          <div class="options">
+            {events.map(([id, label]) => (
+              <label>
+                <input type="checkbox" name={id} checked />
+                {label}
+              </label>
+            ))}
+          </div>
+          <div class="fields">
+            <label>
+              {t("Vigilar servidor", "Watch server")}
+              <select name="watch">
+                <option value="">{t("Todos", "All")}</option>
+                {guilds.map((x) => (
+                  <option>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Vigilar canal", "Watch channel")}
+              <select name="room">
+                <option value="">{t("Todos", "All")}</option>
+                {rooms.map((x) => (
+                  <option>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Ignorar canal", "Ignore channel")}
+              <select name="excluded">
+                <option value="">{t("Ninguno", "None")}</option>
+                {rooms.map((x) => (
+                  <option>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {t("Ignorar usuario", "Ignore user")}
+              <select name="ignored">
+                <option value="">{t("Ninguno", "None")}</option>
+                {users.map((x) => (
+                  <option>{x}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </fieldset>
+      </>
+    )}
+    <div class="fields">
+      <label>
+        {t("Evento", "Event")}
+        <select name="event">
+          {events.map(([id, label]) => (
+            <option value={id} selected={id === "move"}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        {t("Hora", "Time")}
+        <input type="time" name="time" value="21:35" required />
+      </label>
+      {demo
+        ? choices.map(([name, label, list]) => (
+            <label>
+              {label}
+              <select name={name}>
+                {list.map((x, i) => (
+                  <option selected={i === (name === "to" ? 1 : 0)}>{x}</option>
+                ))}
+              </select>
+            </label>
+          ))
+        : [
+            ["user", t("Usuario", "User"), "Luna"],
+            ["guild", t("Servidor", "Server"), "Gaming Club"],
+            ["from", t("Origen", "From"), "General"],
+            ["to", t("Destino", "To"), "Minecraft"],
+          ].map(([name, label, value]) => (
+            <label>
+              {label}
+              <input name={name} value={value} maxlength="100" required />
+            </label>
+          ))}
+    </div>
+    <label>
+      {t("Estilo de plantilla", "Template style")}
+      <select name="style">
+        {[
+          t("Con emojis", "Emoji"),
+          t("Minimalista", "Minimal"),
+          "Gaming",
+          t("Profesional", "Professional"),
+          t("Sin emojis", "Plain text"),
+          t("Multilínea", "Multiline"),
+          t("Personalizada", "Custom"),
+        ].map((x, i) => (
+          <option value={i} disabled={i === 6}>
+            {x}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label>
+      {t("Plantilla", "Template")}
+      <textarea
+        id="template"
+        name="template"
+        rows="3"
+        maxlength="2000"
+        required
+      ></textarea>
+    </label>
+    <div class="options">
+      {["user", "guild", "channel", "from_channel", "to_channel", "time"].map(
+        (v) => (
+          <button type="button" class="slot" data-variable={v}>
+            {"{" + v + "}"}
+          </button>
+        ),
+      )}
+    </div>
+    <div class="telegram">
+      <div class="line">
+        <strong>Voz · Telegram</strong>
+        <small>{t("Vista previa", "Preview")}</small>
+      </div>
+      <p id="preview" aria-live="polite"></p>
+    </div>
+    <div class="actions">
+      {demo && (
+        <button class="btn primary" type="submit">
+          {t("Simular evento", "Simulate event")}
+        </button>
+      )}
+      <Copy target="template" />
+      <button class="btn" type="reset">
+        {t("Restablecer", "Reset")}
+      </button>
+    </div>
+    <p role="status" id="feedback"></p>
+  </form>
+  {demo && (
+    <section>
+      <div class="line">
+        <strong>{t("Historial", "History")}</strong>
+        <span>{t("Datos ficticios", "Sample data")}</span>
+      </div>
+      <ol id="history"></ol>
+    </section>
+  )}
+</div>
+<script>
+  import { allowed, preview, templates } from "../tools/messages.mjs";
+  const form = document.querySelector<HTMLFormElement>("#messages")!;
+  const demo = form.dataset.mode === "demo";
+  const es = document.documentElement.lang === "es";
+  const field = (name: string) =>
+    form.elements.namedItem(name) as HTMLInputElement;
+  const text = document.querySelector<HTMLTextAreaElement>("#template")!;
+  const feedback = document.getElementById("feedback")!;
+  const history = document.getElementById("history");
+  const copy = form.querySelector<HTMLButtonElement>("[data-copy]")!;
+  const saved = new Map();
+  function read() {
+    return Object.fromEntries(new FormData(form));
+  }
+  function show() {
+    const event = field("event").value;
+    field("from").disabled = event === "join";
+    field("to").disabled = event === "leave";
+    const data = read();
+    const output = preview(text.value, data);
+    document.getElementById("preview")!.textContent =
+      output ??
+      (es
+        ? "Revisa la plantilla y las variables."
+        : "Check the template and variables.");
+    copy.disabled = !output;
+    text.setAttribute("aria-invalid", String(!output));
+    feedback.textContent = "";
+    return output;
+  }
+  function choose(reset = false) {
+    const event = field("event").value;
+    const choice = reset ? saved.get(event) : null;
+    if (reset) field("style").value = choice?.style ?? "0";
+    text.value =
+      choice?.text ?? templates(event, es)[Number(field("style").value)];
+    saved.set(event, { text: text.value, style: field("style").value });
+    show();
+  }
+  function add(message: string) {
+    const li = document.createElement("li");
+    li.textContent = message;
+    history?.prepend(li);
+    if (history && history.children.length > 20)
+      history.lastElementChild?.remove();
+  }
+  function init() {
+    saved.clear();
+    choose(true);
+    if (history) {
+      history.replaceChildren();
+      add(
+        es
+          ? "🟢 Nico entró en General · Gaming Club · 21:28"
+          : "🟢 Nico joined General · Gaming Club · 21:28",
+      );
+      add(
+        es
+          ? "🔴 Kai salió de AFK · Gaming Club · 21:30"
+          : "🔴 Kai left AFK · Gaming Club · 21:30",
+      );
+    }
+  }
+  form.oninput = (e) => {
+    const name = (e.target as HTMLInputElement).name;
+    if (name === "event" || name === "style") {
+      choose(name === "event");
+      return;
+    }
+    if (name === "template") {
+      field("style").value = "6";
+      saved.set(field("event").value, { text: text.value, style: "6" });
+    }
+    show();
+  };
+  form.querySelectorAll<HTMLButtonElement>("[data-variable]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        text.setRangeText(
+          "{" + b.dataset.variable + "}",
+          text.selectionStart,
+          text.selectionEnd,
+          "end",
+        );
+        text.dispatchEvent(new Event("input", { bubbles: true }));
+        text.focus();
+      }),
+  );
+  form.onreset = () => setTimeout(init);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const output = show();
+    if (!output || !demo) return;
+    const data = read();
+    if (data.event === "move" && data.from === data.to) {
+      feedback.textContent = es
+        ? "Selecciona dos canales distintos."
+        : "Choose two different channels.";
+      return;
+    }
+    if (!allowed(data, { ...data, guild: data.watch })) {
+      feedback.textContent = es
+        ? "Aviso omitido por un filtro o evento desactivado."
+        : "Skipped by a filter or disabled event.";
+      return;
+    }
+    add(output);
+    feedback.textContent = es
+      ? "Aviso añadido al historial local."
+      : "Added to local history.";
+  };
+  init();
+</script>

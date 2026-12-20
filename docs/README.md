@@ -1,189 +1,30 @@
-# 📖 Documentation Site
+# Voz · Documentación pública
 
-This directory contains the Jekyll source code for the Discord Voice Telegram Notifier documentation website, automatically deployed to GitHub Pages.
+La web estática se genera con Astro y Starlight. Usa Node 24, npm y Git con las etiquetas del proyecto. Desde esta carpeta ejecuta lo siguiente.
 
-## 📁 Structure
-
-```
-docs/
-├── _config.yml           # Jekyll configuration
-├── _layouts/
-│   └── default.html     # Main layout template
-├── _includes/
-│   └── nav.html         # Navigation component
-├── assets/
-│   └── css/
-│       └── style.css    # Main stylesheet
-├── en/                  # English content
-│   ├── index.md
-│   ├── features.md
-│   ├── installation.md
-│   ├── configuration.md
-│   ├── deployment.md
-│   └── examples.md
-├── es/                  # Spanish content
-│   ├── index.md
-│   ├── caracteristicas.md
-│   ├── instalacion.md
-│   ├── configuracion.md
-│   ├── despliegue.md
-│   └── ejemplos.md
-└── Gemfile              # Ruby dependencies
+```sh
+npm ci
+npm run dev
 ```
 
-## 🚀 Local Development
+Abre la URL que muestra Astro con el sufijo `/discord-voice-telegram-notifier/es/`. Para probar Pagefind, usa la compilación de producción.
 
-### Prerequisites
-
-- Ruby 3.0+
-- Bundler
-
-### Setup
-
-```bash
-cd docs
-bundle install
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run verify
+npm run preview
 ```
 
-### Run Locally
+Para usar Chrome ya instalado con las pruebas, define `CHROME_PATH` con la ruta al ejecutable. En Linux, si faltan bibliotecas, instala Chromium con `npx playwright install --with-deps chromium`. Las pruebas generan capturas y archivos YAML en `playwright-report/`. No se publican.
 
-```bash
-bundle exec jekyll serve
-```
+## Editar la web
 
-Visit `http://localhost:4000/discord-voice-telegram-notifier/` in your browser.
+- Mantén los mismos nombres de archivo para cada idioma dentro de `src/content/docs/es/` y `src/content/docs/en/`. La barra lateral se configura en `astro.config.mjs`. Conserva los enlaces relativos entre guías.
+- `src/components/` contiene la portada, el encabezado y las herramientas. `src/tools/` mantiene la lógica sin dependencias de navegador. Cambia las pruebas al modificar las reglas de `app/config.py` o `app/bot.py`.
+- `scripts/finish.mjs` genera la tarjeta social, los accesos heredados de Jekyll y la página 404. La raíz lleva a la edición española.
+- En local se leen los tags estables de Git. Para incluir metadatos de GitHub, instala y autentica `gh` y ejecuta `node scripts/github.mjs` antes de compilar. El archivo local ignorado `src/generated/github.json` tiene precedencia sobre los tags hasta que lo actualices o retires.
+- El archivo de versiones usa las guías Markdown de cada tag y el README para versiones antiguas. No ejecuta componentes MDX de tags históricos. El contenido archivado y las notas se filtran antes de renderizarse.
 
-## 🎨 Customization
-
-### Styling
-
-Edit `assets/css/style.css` to customize the appearance. The stylesheet uses CSS variables for easy theming:
-
-```css
-:root {
-  --primary-color: #5865F2;     /* Discord Purple */
-  --secondary-color: #57F287;   /* Discord Green */
-  --text-dark: #2C2F33;
-  --text-light: #72767D;
-  --bg-light: #FFFFFF;
-  --bg-gray: #F2F3F5;
-}
-```
-
-### Content
-
-Add new pages by creating markdown files with frontmatter:
-
-```markdown
----
-layout: default
-title: Page Title
-lang: en
----
-
-# Your Title
-
-Your content here...
-```
-
-### Navigation
-
-Update navigation links in `_includes/nav.html` when adding new pages.
-
-## 🔄 Deployment
-
-The site is automatically deployed to GitHub Pages via GitHub Actions (`.github/workflows/deploy.yml`):
-
-1. **Trigger**: Push to `main` branch in `docs/**`
-2. **Build**: Jekyll compiles the markdown and templates
-3. **Deploy**: Automatically pushed to the `gh-pages` branch
-4. **Live**: Site available at `https://argelion14.github.io/discord-voice-telegram-notifier/`
-
-### Workflow Steps
-
-- ✅ Checks out code
-- ✅ Sets up Ruby environment
-- ✅ Installs dependencies
-- ✅ Builds Jekyll site
-- ✅ Validates build output
-- ✅ Deploys to GitHub Pages
-- ✅ Comments on PRs with build status
-
-## 📝 Adding Content
-
-### English Pages
-
-1. Create file in `en/` directory
-2. Add frontmatter with `lang: en`
-3. Write markdown content
-4. Navigation will auto-link
-
-### Spanish Pages
-
-1. Create file in `es/` directory
-2. Add frontmatter with `lang: es`
-3. Write markdown content (in Spanish)
-4. Navigation will auto-link
-
-### Best Practices
-
-- Use clear, descriptive filenames
-- Include header hierarchy (H1, H2, etc.)
-- Add alt text for images
-- Link between related content
-- Use code blocks with language specification
-
-## 🧪 Testing
-
-### Local Testing
-
-```bash
-bundle exec jekyll build
-# Check _site/ directory for generated files
-```
-
-### Link Checking
-
-Manually verify all links work correctly in `_includes/nav.html` and content files.
-
-### Responsive Testing
-
-Test on multiple screen sizes (mobile, tablet, desktop) since the site is responsive.
-
-## 🐛 Troubleshooting
-
-### Build Fails
-
-```bash
-# Clean cache
-bundle exec jekyll clean
-bundle exec jekyll build
-```
-
-### Dependencies Issues
-
-```bash
-# Update gems
-bundle update
-```
-
-### Navigation Links Not Working
-
-- Check that `lang: en` or `lang: es` is set in frontmatter
-- Verify path matches actual file location
-- Ensure filenames don't have spaces
-
-## 📚 Jekyll Resources
-
-- [Jekyll Official Docs](https://jekyllrb.com/docs/)
-- [GitHub Pages Jekyll Docs](https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll)
-- [Markdown Tutorial](https://www.markdownguide.org/)
-
-## 📞 Support
-
-For issues with the documentation site, open an issue on the [GitHub repository](https://github.com/argelion14/discord-voice-telegram-notifier/issues).
-
----
-
-**Last Updated**: November 2024  
-**Status**: ✅ Automated deployment active
+Lee la [configuración de Pages](../GITHUB_PAGES_SETUP.md) para publicar.

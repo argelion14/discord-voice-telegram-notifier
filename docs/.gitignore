@@ -1,12 +1,9 @@
-_site/
-.sass-cache/
-.jekyll-cache/
-.jekyll-metadata
-*.gem
-Gemfile.lock
+node_modules/
+.astro/
+dist/
+src/generated/
+playwright-report/
 .DS_Store
 .idea/
 *.swp
 *~
-.bundle/
-vendor/

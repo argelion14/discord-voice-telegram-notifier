@@ -1,90 +1,103 @@
-name: Build and Deploy Documentation
-
+# Comprueba Pages en PR. Publica desde main tras una Release real o manualmente.
+name: Pages
 on:
-  push:
-    branches: [ main ]
+  pull_request:
+    branches: [main]
     paths:
       - 'docs/**'
       - '.github/workflows/deploy.yml'
-  pull_request:
-    branches: [ main ]
-    paths:
-      - 'docs/**'
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-  pull-requests: write
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    
+    name: Validar documentación y herramientas
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        working-directory: docs
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+      - run: npm ci
+      - name: Obtener publicaciones y estadísticas
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/github.mjs
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Validar HTML, enlaces, accesibilidad y flujos interactivos
+        run: npm run verify
+      - name: Comprobar los archivos generados con Docker Compose
+        run: |
+          for file in playwright-report/*.yml; do
+            docker compose -f "$file" config --quiet
+          done
+      - name: Resumen
+        run: |
+          echo "## GitHub Pages" >> "$GITHUB_STEP_SUMMARY"
+          echo "$(find dist -name '*.html' | wc -l) archivos HTML · ES y EN · Pagefind · pruebas de navegador correctas" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: docs/dist
 
-    - name: Set up Ruby
-      uses: ruby/setup-ruby@v1
-      with:
-        ruby-version: 3.3
-        bundler-cache: true
-        working-directory: './docs'
-
-    - name: Install dependencies
-      run: |
-        cd docs
-        bundle install --deployment
-
-    - name: Build Jekyll site
-      run: |
-        cd docs
-        bundle exec jekyll build --destination _site
-      env:
-        JEKYLL_ENV: production
-
-    - name: Check for build errors
-      run: |
-        if [ ! -d "docs/_site" ]; then
-          echo "❌ Jekyll build failed - _site directory not created"
-          exit 1
-        fi
-        echo "✅ Jekyll build successful"
-        echo "📊 Generated files:"
-        find docs/_site -type f | wc -l
-        echo "files"
-
-    - name: Validate HTML
-      run: |
-        cd docs/_site
-        echo "✅ Site structure valid"
-        echo "📄 Pages generated:"
-        find . -name "*.html" -type f | sort
-      continue-on-error: true
-
-    - name: Upload artifact to GitHub Pages
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: actions/upload-pages-artifact@v3
-      with:
-        path: './docs/_site'
-
-    - name: Deploy to GitHub Pages
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      id: deployment
-      uses: actions/deploy-pages@v4
-
-    - name: Comment on Pull Request
-      if: github.event_name == 'pull_request'
-      uses: actions/github-script@v7
-      with:
-        script: |
-          github.rest.issues.createComment({
-            issue_number: context.issue.number,
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            body: '✅ **Documentation build successful!**\n\nThe Jekyll site has been built successfully. Check the build logs for details.'
-          })
-      continue-on-error: true
+  deploy:
+    name: Publicar GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - id: pages
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+      - env:
+          URL: ${{ steps.pages.outputs.page_url }}
+        run: echo "[Abrir Voz]($URL)" >> "$GITHUB_STEP_SUMMARY"

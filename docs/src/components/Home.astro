@@ -1,0 +1,185 @@
+---
+import Arrow from "@lucide/astro/icons/arrow-right";
+import ArrowUp from "@lucide/astro/icons/arrow-up-right";
+import Play from "@lucide/astro/icons/play";
+import Volume from "@lucide/astro/icons/volume-2";
+import Send from "@lucide/astro/icons/send";
+import Layout from "@lucide/astro/icons/layout-dashboard";
+import Box from "@lucide/astro/icons/box";
+import Sliders from "@lucide/astro/icons/sliders-horizontal";
+import Star from "@lucide/astro/icons/star";
+import Fork from "@lucide/astro/icons/git-fork";
+import Terminal from "@lucide/astro/icons/terminal";
+import { link, repo, image } from "../project.mjs";
+import { latest, stats } from "../releases.mjs";
+import Copy from "./Copy.astro";
+const { lang } = Astro.locals.starlightRoute;
+const t = (es: string, en: string) => (lang === "es" ? es : en);
+const go = (path: string) => link(lang, path);
+const features = [
+  [
+    Layout,
+    "demo",
+    t("Explora el panel", "Explore the panel"),
+    t(
+      "Prueba los filtros con usuarios ficticios y consulta el historial de avisos.",
+      "Test filters with sample users and browse the alert history.",
+    ),
+  ],
+  [
+    Sliders,
+    "simulator",
+    t("Diseña tus avisos", "Design alerts"),
+    t(
+      "Escribe tu plantilla y mira cómo quedará el mensaje en Telegram.",
+      "Write a template and see how the message will look in Telegram.",
+    ),
+  ],
+  [
+    Box,
+    "compose",
+    t("Genera tu Compose", "Build a Compose file"),
+    t(
+      "Elige puertos, proxy y recursos. Descarga el archivo para tu servidor.",
+      "Choose ports, proxy and limits. Download the file for your server.",
+    ),
+  ],
+] as const;
+const command = "docker pull " + image + ":" + (latest?.version || "latest");
+---
+
+<div class="landing">
+  <section class="intro">
+    <div>
+      <a class="version" href={go("versions")}>
+        <i></i>
+        {latest?.tag || "Voz"} <span>·</span>{" "}
+        {t("Notas de versión", "Release notes")} <ArrowUp size={15} />
+      </a>
+      <h1 id="_top">
+        {t("Voz de Discord", "Discord voice")}
+        <br />
+        {t("en tu ", "on ")}
+        <em>Telegram</em>
+      </h1>
+      <p>
+        {t(
+          "Entérate cuando alguien entra, sale o cambia de canal. Elige a quién seguir y recibe los avisos desde tu propio servidor.",
+          "Know when someone joins, leaves or switches channels. Choose who to follow and run the bot on your own server.",
+        )}
+      </p>
+      <div class="actions">
+        <a class="btn primary" href={go("start")}>
+          {t("Empezar", "Get started")} <Arrow size={19} />
+        </a>
+        <a class="btn" href={go("demo")}>
+          <Play size={16} /> {t("Probar demo", "Try the demo")}
+        </a>
+      </div>
+      <div class="meta">
+        <span>MIT</span>
+        <span>Docker</span>
+        <span>{stats?.architectures || "AMD64 / ARM64"}</span>
+      </div>
+    </div>
+    <div
+      class="scene"
+      aria-label={t("Ejemplo de aviso", "Sample notification")}
+      role="img"
+    >
+      <div class="signal" aria-hidden="true">
+        {Array.from({ length: 86 }, (_, i) => (
+          <i
+            style={`--n:${i};height:${Math.round(4 + Math.pow(Math.sin(i * 0.22), 2) * (0.4 + 0.6 * Math.sin(i * 0.93) ** 2) * 94)}%`}
+          ></i>
+        ))}
+      </div>
+      <div class="voice">
+        <div>
+          <Volume size={21} />
+          <strong>General</strong>
+          <small>Discord</small>
+        </div>
+        <div>
+          <b class="avatar">L</b> Luna{" "}
+          <span class="speaking">
+            {[7, 14, 20, 11, 6].map((h) => (
+              <i style={`height:${h}px`}></i>
+            ))}
+          </span>
+        </div>
+        <div>
+          <b class="avatar second">N</b> Nico
+        </div>
+      </div>
+      <div class="bubble">
+        <div class="circle">
+          <Send size={24} />
+        </div>
+        <div>
+          <div>
+            <strong>Voz</strong>
+            <small>Telegram · 21:35</small>
+          </div>
+          <p>
+            {t("Luna entró en ", "Luna joined ")}
+            <b>General</b>
+          </p>
+          <span>Gaming Club</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="tools">
+    <h2>{t("Prueba las herramientas", "Try the tools")}</h2>
+    <div class="triplet">
+      {features.map(([Icon, url, title, description]) => (
+        <a href={go(url)}>
+          <div>
+            <Icon size={24} />
+            <ArrowUp size={21} />
+          </div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+  <section class="terminal">
+    <h2>
+      <Terminal size={24} /> {t("Instalación rápida", "Quick install")}
+    </h2>
+    <p>
+      {t(
+        "Descarga la imagen de GHCR y sigue la guía para crear el volumen y arrancar el panel.",
+        "Pull the GHCR image, then follow the guide to create the volume and start the panel.",
+      )}
+    </p>
+    <div class="command">
+      <code id="pull">{command}</code>
+      <Copy target="pull" />
+    </div>
+    <a href={go("docker")}>
+      {t("Ver instrucciones de Docker", "Read Docker instructions")} →
+    </a>
+  </section>
+  <div class="footline">
+    <a href={repo}>GitHub</a>
+    {stats && (
+      <>
+        <a href={repo + "/stargazers"}>
+          <Star size={16} />
+          {stats.stars}
+        </a>
+        <a href={repo + "/forks"}>
+          <Fork size={16} />
+          {stats.forks}
+        </a>
+      </>
+    )}
+    <a href={repo + "/actions/workflows/ci.yml"}>CI {stats?.ci || "↗"}</a>
+    <a href={go("contribute")}>{t("Contribuir", "Contribute")}</a>
+    <a href={repo + "/security/policy"}>{t("Seguridad", "Security")}</a>
+    <a href={repo + "/blob/main/LICENSE"}>MIT</a>
+  </div>
+</div>
