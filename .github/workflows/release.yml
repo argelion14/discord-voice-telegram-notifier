@@ -1,0 +1,237 @@
+# Cada push a main espera su CI, prepara un borrador y publica el OCI probado.
+# workflow_dispatch valida ambas arquitecturas sin modificar Git, Releases ni GHCR.
+name: Release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'push' && 'main' || github.run_id }}
+  cancel-in-progress: false
+  queue: max
+
+env:
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  version:
+    name: Comprobar CI y calcular versión
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.semver.outputs.version }}
+      prerelease: ${{ steps.semver.outputs.prerelease }}
+      image: ${{ steps.semver.outputs.image }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Esperar únicamente el CI del push actual
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/wait-ci.sh
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12'
+      - name: Validar Compose, Ruff y pytest en modo manual
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          docker compose --env-file "$(mktemp)" config --quiet
+          python -m pip install -r requirements-dev.txt
+          ruff check .
+          python -m pytest -q
+      - id: semver
+        run: |
+          python .github/scripts/version.py
+          echo "image=ghcr.io/${GH_REPO,,}" >> "$GITHUB_OUTPUT"
+
+  draft:
+    name: Crear o reanudar borrador
+    needs: version
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: v${{ needs.version.outputs.version }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Comprobar conflictos antes de crear la release
+        run: |
+          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | [.tag_name,.draft,.target_commitish] | @tsv')
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$TAG" <<< "$refs" || awk -v t="$TAG" '$1==t && $2=="false"{found=1} END{exit !found}' <<< "$releases"; then
+            echo "::error::$TAG ya existe o está publicado. No se sobrescribirá."
+            exit 1
+          fi
+          target=$(awk -v t="$TAG" '$1==t && $2=="true"{print $3}' <<< "$releases")
+          if [[ -z "$target" ]]; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --generate-notes --title "$TAG"
+          elif [[ "$target" != "$GITHUB_SHA" ]]; then
+            echo "::error::El borrador $TAG pertenece a otro commit. Revisa el borrador antes de reintentar."
+            exit 1
+          fi
+          echo "Borrador $TAG para $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Construir y probar AMD64 y ARM64
+    needs: [version, draft]
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' || needs.draft.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      IMAGE: ${{ needs.version.outputs.image }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          provenance: false
+          tags: ${{ env.IMAGE }}:${{ env.VERSION }}
+          build-args: VERSION=${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          outputs: type=oci,dest=${{ runner.temp }}/image.tar
+          cache-from: type=gha,scope=notifier-release
+          cache-to: type=gha,scope=notifier-release,mode=max
+      - name: Probar las dos variantes del mismo archivo OCI
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+          for arch in amd64 arm64; do
+            skopeo --override-os linux --override-arch "$arch" copy \
+              "oci-archive:$RUNNER_TEMP/image.tar" "docker-daemon:notifier:$arch"
+            bash .github/scripts/smoke.sh "notifier:$arch" "$arch"
+          done
+          echo "Validado $IMAGE · $VERSION · ${VERSION%.*} · latest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Confirmar simulación
+        if: github.event_name == 'workflow_dispatch'
+        run: echo "Dry run completado. Sin tag, release ni publicación en GHCR." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: tested-oci
+          path: ${{ runner.temp }}/image.tar
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+          overwrite: true
+
+  image:
+    name: Publicar el archivo probado en GHCR
+    needs: [version, build]
+    if: github.event_name == 'push' && !cancelled() && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      IMAGE: ${{ needs.version.outputs.image }}
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tested-oci
+          path: ${{ runner.temp }}
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y skopeo
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for tag in "$VERSION" "${VERSION%.*}" latest; do
+            python3 .github/scripts/check-release.py
+            skopeo copy --all --preserve-digests --digestfile "$RUNNER_TEMP/digest" \
+              "oci-archive:$RUNNER_TEMP/image.tar" "docker://$IMAGE:$tag"
+            echo "- $IMAGE:$tag" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo "digest=$(cat "$RUNNER_TEMP/digest")" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Adjuntar manifiesto y publicar release
+    needs: [version, draft, build, image]
+    if: >-
+      github.event_name == 'push' && !cancelled() && !contains(needs.*.result, 'failure')
+      && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ needs.version.outputs.version }}
+      IMAGE: ${{ needs.version.outputs.image }}
+      DIGEST: ${{ needs.image.outputs.digest }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Comprobar destino y publicar
+        run: |
+          tag="v$VERSION"
+          test "$(gh release view "$tag" --json isDraft,targetCommitish --jq 'select(.isDraft) | .targetCommitish')" = "$GITHUB_SHA"
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          {
+            echo "## Versión $VERSION · $tag"
+            echo "Commit $GITHUB_SHA"
+            echo "$IMAGE@$DIGEST"
+            for alias in "$VERSION" "${VERSION%.*}" latest; do
+              echo "- $IMAGE:$alias"
+            done
+          } > image.txt
+          gh release upload "$tag" image.txt --clobber
+          python3 .github/scripts/check-release.py
+          gh release edit "$tag" --draft=false --prerelease=${{ needs.version.outputs.prerelease }}
+          cat image.txt >> "$GITHUB_STEP_SUMMARY"

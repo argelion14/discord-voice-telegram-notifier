@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voz · Panel de avisos</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/panel.js"></script>
+</head>
+<body>
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf }}">{% endmacro %}
+<header><div class="wrap bar">
+  <a class="brand" href="/"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Voz</a>
+  {% if user %}
+  <nav><a href="#config">Configuración</a><a href="#history">Historial</a><a href="#account">Cuenta</a></nav>
+  <form method="post" action="/logout">{{ token() }}<button class="secondary">Salir</button></form>
+  {% endif %}
+</div></header>
+<main class="wrap">
+  {% if flash %}<p role="alert" class="notice {{ 'bad' if flash[1] }}">{{ flash[0] }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -7,36 +7,41 @@ services:
       dockerfile: Dockerfile
     container_name: discord-voice-telegram-notifier
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/data
     environment:
-      # Discord Bot Token (required)
-      DISCORD_TOKEN: ${DISCORD_TOKEN}
-      
-      # Telegram Bot Token (required)
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
-      
-      # Telegram Chat ID (required) - group or private chat
-      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
-      
-      # Python buffering - disable for real-time logs
+      DISCORD_TOKEN: ${DISCORD_TOKEN:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      ADMIN_USER: ${ADMIN_USER:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SECRET_KEY: ${SECRET_KEY:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
       PYTHONUNBUFFERED: 1
-    
-    # Logs configuration
+    # labels:
+    #   - "traefik.enable=true"
+    #   - "traefik.http.routers.voz.rule=Host(`voz.example.com`)"
+    #   - "traefik.http.routers.voz.entrypoints=websecure"
+    #   - "traefik.http.routers.voz.tls=true"
+    #   - "traefik.http.routers.voz.tls.certresolver=letsencrypt"
+    #   - "traefik.http.services.voz.loadbalancer.server.port=8080"
+    #   - "traefik.docker.network=traefik"
+    # networks:
+    #   - traefik
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
         labels: "service=discord-voice-notifier"
-    
-    # Health check (optional)
     healthcheck:
-      test: ["CMD", "python", "-c", "import discord; print('Bot health check')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5).close()"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 10s
-    
-    # Resource limits
     deploy:
       resources:
         limits:
@@ -45,3 +50,7 @@ services:
         reservations:
           cpus: '0.5'
           memory: 256M
+
+# networks:
+#   traefik:
+#     external: true

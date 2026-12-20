@@ -23,7 +23,18 @@
     
     <main class="page-content">
       <div class="wrapper">
-        {{ content }}
+      <aside>
+        {% if page.lang == "es" %}
+          Esta guía corresponde al bot anterior. Consulta el
+          <a href="https://github.com/argelion14/discord-voice-telegram-notifier#readme">README del panel web</a>
+          para instalar y configurar la versión actual.
+        {% else %}
+          This guide covers the legacy bot. See the
+          <a href="https://github.com/argelion14/discord-voice-telegram-notifier#readme">web panel README</a>
+          for current installation instructions.
+        {% endif %}
+      </aside>
+      {{ content }}
       </div>
     </main>
 

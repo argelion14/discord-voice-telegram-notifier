@@ -1,17 +1,13 @@
-# Imagen base con Python 3.11 slim (ligera)
-FROM python:3.11-slim
-
-# Directorio de trabajo dentro del contenedor
-WORKDIR /app
-
-# Copiar primero solo el requirements para aprovechar la caché de Docker
+FROM python:3.12-slim
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+WORKDIR /srv
 COPY requirements.txt .
-
-# Instalar dependencias
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Copiar el resto del código
-COPY discord_telegram_bot.py .
-
-# Arrancar el bot
-CMD ["python", "discord_telegram_bot.py"]
+RUN pip install --no-cache-dir -r requirements.txt \
+    && useradd --system --uid 10001 --no-create-home notifier \
+    && mkdir /data && chown notifier /data
+COPY app ./app
+ARG VERSION=dev
+LABEL org.opencontainers.image.version=$VERSION
+USER notifier
+EXPOSE 8080
+CMD ["python", "-m", "uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--no-access-log", "--no-proxy-headers"]
