@@ -1,0 +1,82 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { marked } from "marked";
+import sanitize from "sanitize-html";
+import { snapshot, releases } from "../../../releases.mjs";
+import { locales, repo, link } from "../../../project.mjs";
+export function getStaticPaths() {
+  return locales.flatMap((lang) =>
+    releases.map(({ tag }) => ({ params: { lang, tag } })),
+  );
+}
+const { lang, tag } = Astro.params;
+const pages = snapshot(tag, lang);
+const es = lang === "es";
+function content(body: string) {
+  return sanitize(marked.parse(body, { async: false }), {
+    allowedTags: [
+      "p",
+      "code",
+      "pre",
+      "br",
+      "strong",
+      "em",
+      "ol",
+      "li",
+      "ul",
+      "table",
+      "thead",
+      "tbody",
+      "tr",
+      "th",
+      "td",
+      "h3",
+      "h4",
+      "blockquote",
+      "a",
+    ],
+    allowedAttributes: { a: ["href"] },
+    allowedSchemes: ["https"],
+    allowProtocolRelative: false,
+    transformTags: {
+      h2: "h3",
+      h3: "h4",
+      a: (_, a) =>
+        a.href?.startsWith("https://")
+          ? { tagName: "a", attribs: { href: a.href } }
+          : { tagName: "span", attribs: {} },
+    },
+  });
+}
+---
+
+<StarlightPage
+  frontmatter={{
+    title: (es ? "Archivo de Voz " : "Voz archive ") + tag,
+    description: es ? "Guías de esta versión" : "Guides for this release",
+    pagefind: false,
+    editUrl: false,
+    tableOfContents: false,
+    prev: false,
+    next: false,
+    head: [{ tag: "meta", attrs: { name: "robots", content: "noindex" } }],
+  }}
+>
+  <p>
+    <a href={link(lang, "versions")}>{es ? "Ver versiones" : "All versions"}</a>{" "}
+    · <a href={repo + "/tree/" + tag}>GitHub {tag}</a>
+  </p>
+  {pages[0]?.title === "README" && (
+    <p>
+      {es
+        ? "Esta versión conserva el README original en español."
+        : "This release includes the original Spanish README."}
+    </p>
+  )}
+  {pages.map((page) => (
+    <details>
+      <summary>{page.title}</summary>
+      <div set:html={content(page.body)} />
+    </details>
+  ))}
+</StarlightPage>

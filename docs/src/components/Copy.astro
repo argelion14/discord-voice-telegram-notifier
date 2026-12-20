@@ -1,0 +1,34 @@
+---
+import Copy from "@lucide/astro/icons/copy";
+const { target } = Astro.props;
+const es = Astro.locals.starlightRoute.lang === "es";
+---
+
+<button type="button" class="btn copy" data-copy={target}>
+  <Copy size={16} /> <span aria-live="polite">{es ? "Copiar" : "Copy"}</span>
+</button>
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-copy]")
+    .forEach((button) => {
+      const span = button.querySelector("span")!;
+      const label = span.textContent;
+      const es = document.documentElement.lang === "es";
+      let timer: number;
+      button.onclick = async () => {
+        const el = document.getElementById(button.dataset.copy!)!;
+        const text =
+          el instanceof HTMLTextAreaElement ? el.value : el.textContent;
+        try {
+          await navigator.clipboard.writeText(text || "");
+          span.textContent = es ? "Copiado" : "Copied";
+        } catch {
+          if (el instanceof HTMLTextAreaElement) el.select();
+          else window.getSelection()?.selectAllChildren(el);
+          span.textContent = es ? "Usa Ctrl+C" : "Press Ctrl+C";
+        }
+        clearTimeout(timer);
+        timer = window.setTimeout(() => (span.textContent = label), 2200);
+      };
+    });
+</script>

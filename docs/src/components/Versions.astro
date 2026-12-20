@@ -1,0 +1,57 @@
+---
+import { releases } from "../releases.mjs";
+import { image, repo, link } from "../project.mjs";
+import { marked } from "marked";
+import sanitize from "sanitize-html";
+const { lang } = Astro.locals.starlightRoute;
+const es = lang === "es";
+const notes = (s: string) =>
+  sanitize(marked.parse(s, { async: false }), {
+    allowedTags: [
+      "p",
+      "ul",
+      "li",
+      "ol",
+      "em",
+      "strong",
+      "code",
+      "pre",
+      "a",
+      "br",
+    ],
+    allowedAttributes: { a: ["href"] },
+    allowedSchemes: ["https"],
+    allowProtocolRelative: false,
+    transformTags: {
+      a: (_, a) => ({
+        tagName: "a",
+        attribs: {
+          href: a.href?.startsWith("https://") ? a.href : repo + "/releases",
+        },
+      }),
+    },
+  });
+---
+
+<p>
+  <a href={repo + "/releases"}>
+    {es ? "Todas las publicaciones" : "All releases"} ↗
+  </a>
+</p>
+{releases.map((r) => (
+  <section>
+    <h2>
+      {r.tag} {r.date && <small> · {r.date}</small>}
+    </h2>
+    <p>
+      <a href={link(lang, "archive/" + r.tag)}>
+        {es ? "Documentación de" : "Documentation for"} {r.tag}
+      </a>{" "}
+      · <a href={r.url}>GitHub ↗</a>
+    </p>
+    <code>
+      {image}:{r.version}
+    </code>
+    {r.notes && <div set:html={notes(r.notes)} />}
+  </section>
+))}

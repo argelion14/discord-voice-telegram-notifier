@@ -1,0 +1,195 @@
+---
+import { releases } from "../releases.mjs";
+import { link } from "../project.mjs";
+import Copy from "./Copy.astro";
+const { lang } = Astro.locals.starlightRoute;
+const t = (a: string, b: string) => (lang === "es" ? a : b);
+---
+
+<div class="not-content toolbox">
+  <form id="builder" autocomplete="off">
+    <div class="fields">
+      <label>
+        {t("Arquitectura", "Architecture")}
+        <select name="arch">
+          <option value="auto">{t("Automática", "Automatic")}</option>
+          <option>amd64</option>
+          <option>arm64</option>
+        </select>
+      </label>
+      <label>
+        {t("Versión", "Version")}
+        <select name="version">
+          {releases.map((r) => (
+            <option>{r.version}</option>
+          ))}
+          <option>latest</option>
+        </select>
+      </label>
+      <label>
+        {t("Puerto local", "Local port")}
+        <input name="port" inputmode="numeric" value="8080" />
+      </label>
+      <label>
+        {t("Directorio de datos", "Data directory")}
+        <input name="path" value="./data" />
+      </label>
+    </div>
+    <fieldset>
+      <legend>{t("Contenedor", "Container")}</legend>
+      <div class="fields">
+        <label>
+          <input name="restart" type="checkbox" checked />
+          {t("Reinicio automático", "Auto restart")}
+        </label>
+        <label>
+          <input name="health" type="checkbox" checked />
+          Healthcheck
+        </label>
+        <label>
+          <input name="logs" type="checkbox" checked />
+          {t("Rotación de logs", "Log rotation")}
+        </label>
+        <label>
+          <input name="limits" type="checkbox" />
+          {t("Limitar recursos", "Resource limits")}
+        </label>
+      </div>
+      <div class="fields" id="limits" hidden>
+        <label>
+          CPU
+          <input name="cpu" value="1" />
+        </label>
+        <label>
+          {t("Memoria (MiB)", "Memory (MiB)")}
+          <input name="memory" value="512" />
+        </label>
+      </div>
+    </fieldset>
+    <div class="fields">
+      <label>
+        Proxy
+        <select name="proxy">
+          <option value="none">{t("Sin proxy", "No proxy")}</option>
+          <option value="traefik">Traefik</option>
+          <option value="nginx">Nginx Proxy Manager</option>
+        </select>
+      </label>
+      <label>
+        <input type="checkbox" name="secure" />{" "}
+        {t("Cookies seguras (HTTPS)", "Secure cookies (HTTPS)")}
+      </label>
+      <label id="network" hidden>
+        {t("Red externa", "External network")}
+        <input name="network" value="proxy" />
+      </label>
+    </div>
+    <div id="traefik" class="fields" hidden>
+      <label>
+        {t("Dominio", "Domain")}
+        <input name="domain" placeholder="voz.example.com" />
+      </label>
+      <label>
+        {t("Resolver TLS", "TLS resolver")}
+        <input name="resolver" value="letsencrypt" />
+      </label>
+    </div>
+    <p class="hint" id="proxyhint" hidden>
+      {t(
+        "Crea la cuenta local antes de activar el proxy. Usa la misma red Docker y configura HTTPS en el proxy.",
+        "Create your local account before enabling a proxy. Use the same Docker network and configure HTTPS on the proxy.",
+      )}{" "}
+      <a href={link(lang, "proxy")}>{t("Guía de proxy", "Proxy guide")}</a>
+    </p>
+    <div class="actions">
+      <button type="submit" class="btn primary">
+        {t("Generar configuración", "Generate configuration")}
+      </button>
+      <button type="reset" class="btn">
+        {t("Restablecer", "Reset")}
+      </button>
+    </div>
+  </form>
+  <p id="validation" role="status"></p>
+  <div class="line">
+    <strong>docker-compose.yml</strong>
+    <Copy target="yaml" />
+  </div>
+  <pre id="yaml" tabindex="0"></pre>
+  <button class="btn" type="button" id="download">
+    {t("Descargar archivo", "Download file")}
+  </button>
+  <p class="hint">
+    {t(
+      "Para una instalación nueva en Linux, guarda el archivo en una carpeta vacía y ejecuta estos comandos.",
+      "For a new Linux installation, save the file in an empty directory and run these commands.",
+    )}
+  </p>
+  <pre id="commands" tabindex="0"></pre>
+</div>
+<script>
+  import { compose } from "../tools/compose.mjs";
+  const form = document.querySelector<HTMLFormElement>("#builder")!;
+  const get = (id: string) => document.getElementById(id)!;
+  const download = document.querySelector<HTMLButtonElement>("#download")!;
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy="yaml"]')!;
+  const es = document.documentElement.lang === "es";
+  const secure = form.elements.namedItem("secure") as HTMLInputElement;
+  function update() {
+    const values = Object.fromEntries(new FormData(form));
+    const proxy = values.proxy !== "none";
+    get("limits").hidden = !values.limits;
+    get("network").hidden = !proxy;
+    get("traefik").hidden = values.proxy !== "traefik";
+    get("proxyhint").hidden = !proxy && !secure.checked;
+    secure.disabled = proxy;
+    form
+      .querySelectorAll("[aria-invalid]")
+      .forEach((el) => el.removeAttribute("aria-invalid"));
+    try {
+      get("yaml").textContent = compose(values);
+      get("commands").textContent =
+        `test -e ${values.path} || sudo install -d -m 700 -o 10001 -g 10001 ${values.path}\ndocker compose up -d --wait\ncurl -fsS http://127.0.0.1:${values.port}/health`;
+      copy.disabled = download.disabled = false;
+      get("validation").textContent = "";
+    } catch (error) {
+      const field = form.elements.namedItem(
+        (error as Error).message,
+      ) as HTMLInputElement;
+      field?.setAttribute("aria-invalid", "true");
+      get("validation").textContent =
+        (es ? "Revisa el campo " : "Check the field ") +
+        (field?.labels?.[0]?.firstChild?.textContent || "");
+      copy.disabled = download.disabled = true;
+      get("yaml").textContent = get("commands").textContent = "";
+    }
+  }
+  form.oninput = update;
+  form.addEventListener("change", (e) => {
+    if ((e.target as HTMLElement).matches("[name=proxy]")) {
+      secure.checked = (e.target as HTMLSelectElement).value !== "none";
+      update();
+    }
+  });
+  form.onreset = () => setTimeout(update);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    update();
+    if (!copy.disabled) {
+      get("yaml").focus();
+      get("validation").textContent = es
+        ? "Configuración generada."
+        : "Configuration generated.";
+    }
+  };
+  download.onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([get("yaml").textContent || ""], { type: "application/yaml" }),
+    );
+    a.download = "docker-compose.yml";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  update();
+</script>

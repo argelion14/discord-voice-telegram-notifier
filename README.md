@@ -1,5 +1,7 @@
 # Voz · Discord → Telegram
 
+[Documentación](https://argelion14.github.io/discord-voice-telegram-notifier/es/) · [English](https://argelion14.github.io/discord-voice-telegram-notifier/en/) · [Demo](https://argelion14.github.io/discord-voice-telegram-notifier/es/demo/) · [Generador de Compose](https://argelion14.github.io/discord-voice-telegram-notifier/es/compose/) · [Simulador](https://argelion14.github.io/discord-voice-telegram-notifier/es/simulator/)
+
 Recibe avisos de entrada, salida y traslado en canales de voz. El panel en español permite editar las conexiones, los filtros y los mensajes. El bot observa los estados de voz y no graba audio.
 
 ## Despliegue en Linux o ZimaBoard

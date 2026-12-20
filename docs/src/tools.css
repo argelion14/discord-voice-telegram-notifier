@@ -1,0 +1,126 @@
+.toolbox {
+  margin: 1.75rem 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.toolbox :is(input:not([type="checkbox"]), textarea, select, pre) {
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--sl-color-bg);
+}
+.toolbox input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--teal);
+  margin: 0 9px 0 0;
+  vertical-align: middle;
+}
+.toolbox :disabled {
+  opacity: 0.55;
+}
+.toolbox [aria-invalid="true"] {
+  border-color: #e35b71 !important;
+}
+.toolbox label {
+  display: block;
+  font-weight: 550;
+  margin-top: 12px;
+  min-width: 0;
+}
+.toolbox .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  align-items: center;
+}
+.toolbox [hidden] {
+  display: none;
+}
+.toolbox fieldset {
+  margin-top: 20px;
+  border: 1px solid var(--line);
+  padding: 10px 16px 18px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.toolbox :is(pre, textarea, .slot) {
+  font-family: var(--sl-font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.toolbox pre {
+  overflow: auto;
+  margin: 14px 0 20px;
+  max-height: 30rem;
+}
+.toolbox .options,
+.toolbox .line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.toolbox .line {
+  justify-content: space-between;
+}
+.toolbox .options {
+  gap: 9px 14px;
+}
+.toolbox .slot,
+.badge {
+  color: var(--teal);
+  background: var(--sl-color-accent-low);
+  border-radius: 7px;
+  padding: 5px 8px;
+  border: 0;
+}
+.slot {
+  cursor: pointer;
+}
+.toolbox .telegram {
+  padding: 18px;
+  border-radius: 15px 15px 15px 2px;
+  background: #173650;
+  color: #fff;
+  margin-top: 22px;
+}
+.telegram strong {
+  color: #8fddff;
+}
+.toolbox :is(#preview, li) {
+  white-space: pre-wrap;
+  padding-top: 8px;
+}
+.toolbox ol {
+  padding: 0;
+  list-style-type: none;
+}
+.toolbox li {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.toolbox .hint,
+.toolbox [role="status"] {
+  margin-block: 14px;
+  color: var(--muted);
+}
+.toolbox [role="status"]:empty {
+  display: none;
+}
+.toolbox a {
+  color: var(--teal);
+}
+@media (max-width: 550px) {
+  .toolbox {
+    padding: 14px;
+  }
+  .toolbox .fields {
+    grid-template-columns: 1fr;
+  }
+}
