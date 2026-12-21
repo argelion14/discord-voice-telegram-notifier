@@ -3,15 +3,12 @@
 body{margin:0;background:radial-gradient(ellipse at 70% 0,#19273c,transparent 35rem),var(--bg);color:#f2f5ff;font:16px/1.5 system-ui,sans-serif;min-height:100vh}
 .wrap{width:min(94%,960px);margin:auto}
 header{border-bottom:1px solid var(--line);background:#0b0e16cc}
-.bar,nav,.brand,.inline,.choices,.check,.wave{display:flex;align-items:center;gap:12px}
+.bar,nav,.brand,.inline,.choices,.check{display:flex;align-items:center;gap:12px}
 .bar{min-height:76px;justify-content:space-between;flex-wrap:wrap;padding:12px 0}
 a,.link{color:var(--mint);text-decoration:none;font-size:.92rem}
 a:hover,.link:hover{text-decoration:underline}
 nav{gap:24px}nav a{color:#dae2f7}
 .brand{font-size:1.55rem;font-weight:800;color:white;letter-spacing:-.06em}
-.wave{gap:3px;background:var(--mint);padding:8px;border-radius:12px}
-i{width:3px;height:7px;background:#102325;border-radius:4px}
-i:nth-child(even){height:16px}i:nth-child(3){height:24px}
 main{padding:42px 0 80px}
 small,.ok,code{color:var(--mint)}
 small{font-size:.75rem;letter-spacing:.17em;font-weight:700}

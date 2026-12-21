@@ -3,6 +3,7 @@ import os
 import re
 import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace as Obj
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
@@ -35,6 +36,20 @@ class Panel(unittest.TestCase):
         page = self.client.get("/")
         data["csrf"] = re.search('name="csrf" value="([^"]+)"', page.text)[1]
         return self.client.post(url, data=data)
+
+    def test_panel_uses_pages_logo(self):
+        logo = self.client.get("/static/voice.svg")
+        self.assertEqual(logo.status_code, 200)
+        self.assertEqual(logo.headers["content-type"], "image/svg+xml")
+        original = Path(__file__).resolve().parents[1] / "docs/public/voice.svg"
+        self.assertEqual(logo.content, original.read_bytes())
+
+        setup = self.client.get("/")
+        panel = self.post("/setup", **self.creds)
+        login = self.post("/logout")
+        for page in (setup, panel, login):
+            self.assertRegex(page.text, r'<link rel="icon"[^>]*href="/static/voice\.svg"')
+            self.assertIn('<img src="/static/voice.svg"', page.text)
 
     def test_smoke_without_integrations(self):
         self.post("/setup", **self.creds)
