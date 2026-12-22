@@ -1,5 +1,7 @@
 import json
 import sqlite3
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from .config import TOKENS, initial
 
@@ -22,9 +24,10 @@ class Database:
             CREATE TABLE IF NOT EXISTS update_notices (
                 repo TEXT, version TEXT, PRIMARY KEY(repo, version));
         """)
+        self.migrate()
         row = self.conn.execute("SELECT body FROM settings").fetchone()
         if row:
-            self.config = json.loads(row[0])
+            self.config = {"ignored_guilds": [], **json.loads(row[0])}
             for key in TOKENS:
                 self.config[key] = cipher.decrypt(self.config[key].encode()).decode()
         else:
@@ -71,9 +74,63 @@ class Database:
                 (encoded, revision),
             ).rowcount
 
-    def record(self, event, message):
+    def migrate(self):
+        self.conn.executescript("""
+            CREATE TABLE IF NOT EXISTS account (
+                id INTEGER PRIMARY KEY CHECK(id=1), display TEXT DEFAULT '', avatar BLOB,
+                secret BLOB, enabled TEXT, last_step INTEGER DEFAULT -1,
+                required INTEGER DEFAULT 0, pending BLOB, deadline INTEGER, owner TEXT);
+            INSERT OR IGNORE INTO account(id) VALUES(1);
+            CREATE TABLE IF NOT EXISTS recovery (hash TEXT PRIMARY KEY, used INTEGER DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS devices (digest TEXT PRIMARY KEY, expires INTEGER);
+            CREATE TABLE IF NOT EXISTS challenges (nonce TEXT PRIMARY KEY, expires INTEGER);
+            CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP,
+                actor TEXT, action TEXT);
+            CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY, at TEXT DEFAULT CURRENT_TIMESTAMP,
+                level TEXT, message TEXT);
+            CREATE TABLE IF NOT EXISTS deliveries (sent TEXT, event TEXT);
+            CREATE INDEX IF NOT EXISTS deliveries_sent ON deliveries(sent);
+        """)
+        if "actor" not in {r[1] for r in self.conn.execute("PRAGMA table_info(history)")}:
+            with self.conn:
+                self.conn.execute("BEGIN")
+                self.conn.execute("ALTER TABLE history ADD COLUMN actor TEXT DEFAULT ''")
+                self.conn.execute("INSERT INTO deliveries SELECT sent,event FROM history")
+
+    def account(self):
+        cursor = self.conn.execute("""
+            SELECT display,avatar IS NOT NULL AS avatar,enabled,required,
+            (SELECT count(*) FROM recovery WHERE used=0) AS remaining,
+            (SELECT count(*) FROM devices WHERE expires>unixepoch()) AS devices FROM account""")
+        return dict(zip((col[0] for col in cursor.description), cursor.fetchone()))
+
+    def audit(self, actor, action):
+        self.conn.execute("INSERT INTO audit(actor,action) VALUES (?,?)", (actor, action))
+        self.conn.execute("DELETE FROM audit WHERE id <= (SELECT max(id)-2000 FROM audit)")
+
+    def log(self, level, message):
         with self.conn:
-            self.conn.execute("INSERT INTO history(event,message) VALUES (?,?)", (event, message))
+            self.conn.execute("INSERT INTO logs(level,message) VALUES (?,?)", (level, message))
+            self.conn.execute("DELETE FROM logs WHERE id <= (SELECT max(id)-500 FROM logs)")
+
+    def stats(self):
+        now = datetime.now(ZoneInfo(self.config["timezone"]))
+        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        today = midnight.astimezone(UTC).strftime("%Y-%m-%d %H:%M:%S")
+        since = (now.astimezone(UTC) - timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+        counts = dict(self.conn.execute(
+            "SELECT event,count(*) FROM deliveries WHERE sent>=? GROUP BY event", (since,)
+        ))
+        counts["today"] = self.conn.execute(
+            "SELECT count(*) FROM deliveries WHERE sent>=?", (today,)
+        ).fetchone()[0]
+        return counts
+
+    def record(self, event, message, actor=""):
+        with self.conn:
+            self.conn.execute("INSERT INTO history(event,message,actor) VALUES (?,?,?)", (event, message, actor))
+            self.conn.execute("INSERT INTO deliveries VALUES (CURRENT_TIMESTAMP,?)", (event,))
+            self.conn.execute("DELETE FROM deliveries WHERE sent < datetime('now','-2 days')")
             self.conn.execute("DELETE FROM history WHERE id <= (SELECT max(id)-500 FROM history)")
 
     def history(self, limit):

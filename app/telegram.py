@@ -15,9 +15,9 @@ class Telegram:
         self.lock = asyncio.Lock()
         self.retry_at = 0.0
 
-    def enqueue(self, event, message):
+    def enqueue(self, event, message, actor=""):
         try:
-            self.queue.put_nowait((self.db.config, event, message))
+            self.queue.put_nowait((self.db.config, event, message, actor))
         except asyncio.QueueFull:
             self.error = "Cola llena. Se ha descartado un aviso."
 
@@ -29,7 +29,16 @@ class Telegram:
             finally:
                 self.queue.task_done()
 
-    async def send(self, config, event, message):
+    async def send(self, config, event, message, actor=""):
+        ok = await self._send(config, event, message, actor)
+        if hasattr(self.db, "log"):
+            try:
+                self.db.log("INFO" if ok else "ERROR", "Telegram enviado" if ok else "Error de Telegram")
+            except sqlite3.Error:
+                self.error = "No se pudo guardar el registro."
+        return ok
+
+    async def _send(self, config, event, message, actor):
         if self.session is None:
             self.error = "Telegram desactivado durante la prueba."
             return False
@@ -56,7 +65,10 @@ class Telegram:
                         body = await response.json(content_type=None)
                     if status == 200 and body.get("ok"):
                         try:
-                            self.db.record(event, payload["text"])
+                            if actor:
+                                self.db.record(event, payload["text"], actor)
+                            else:
+                                self.db.record(event, payload["text"])
                         except sqlite3.Error:
                             self.error = "Aviso enviado. No se pudo guardar el historial."
                             return True

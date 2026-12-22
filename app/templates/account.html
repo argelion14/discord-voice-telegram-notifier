@@ -1,0 +1,46 @@
+{% macro current() %}<label>Contraseña actual<input type="password" name="current" required autocomplete="current-password"></label>{% endmacro %}
+<section id="profile" class="account card" hidden>
+  <h1>Editar perfil</h1>
+  <form method="post" action="/profile" data-watch>{{ token() }}
+    <label>Nombre visible<input name="display" value="{{ account.display }}" maxlength="64" placeholder="{{ user }}"></label>
+    <label>Avatar · PNG, JPG, WebP · 1 MB<input type="file" id="avatar" accept="image/png,image/jpeg,image/webp"></label>
+    <input type="hidden" name="avatar">
+    {% if account.avatar %}<label class="check"><input type="checkbox" name="remove">Eliminar avatar</label>{% endif %}
+    <button>Guardar perfil</button>
+  </form>
+</section>
+<section id="password" class="account card" hidden>
+  <h1>Cambiar contraseña</h1>
+  <form method="post" action="/password" data-watch>{{ token() }}{{ current() }}
+    <label>Nueva contraseña<input type="password" name="password" minlength="12" maxlength="256" required autocomplete="new-password"></label>
+    <button>Cambiar contraseña</button>
+  </form>
+</section>
+<section id="security" class="account" hidden>
+  <h1>Autenticación en dos pasos</h1>
+  {% if account.enabled %}
+  <div class="card">
+    <strong class="ok">Activada</strong> · {{ account.enabled }} UTC
+    <p><span>Códigos disponibles</span> · {{ account.remaining }} &nbsp; <span>Dispositivos de confianza</span> · {{ account.devices }}</p>
+    <form method="post" action="/revoke">{{ token() }}<button class="secondary">Revocar dispositivos y otras sesiones</button></form>
+  </div>
+  <form class="card" method="post" action="/require" data-watch>{{ token() }}
+    <label class="check"><input type="checkbox" name="required" {% if account.required %}checked{% endif %}>Exigir 2FA a todos los usuarios</label>
+    {{ current() }}<button>Guardar política</button>
+  </form>
+  {% for action, title in [('regenerate','Regenerar códigos'),('disable','Desactivar 2FA')] %}
+    {% if action != 'disable' or not account.required %}
+    <form method="post" class="card" action="/{{ action }}" data-watch>{{ token() }}
+      <h2>{{ title }}</h2>{{ current() }}
+      <label>{{ 'Código TOTP o de recuperación' if action == 'disable' else 'Código de seis dígitos' }}<input name="code" autocomplete="one-time-code" required maxlength="11"></label>
+      <button class="{{ 'danger' if action == 'disable' }}">{{ title }}</button>
+    </form>
+    {% endif %}
+  {% endfor %}
+  {% else %}
+  <form class="card" method="post" action="/begin" data-watch>{{ token() }}
+    <h2>Desactivada</h2><p>Confirma tu contraseña para vincular una aplicación de autenticación.</p>
+    {{ current() }}<button>Configurar 2FA</button>
+  </form>
+  {% endif %}
+</section>

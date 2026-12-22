@@ -1,4 +1,4 @@
-<section id="about">
+<div class="card">
   <h2>Acerca de</h2>
   {% if version_flash %}<p role="status" class="notice">{{ version_flash }}</p>{% endif %}
   <dl class="build-info">
@@ -32,28 +32,11 @@
   {% if version.update_available %}
     <div class="upgrade">
       <code id="upgrade-command">docker compose pull &amp;&amp; docker compose up -d</code>
-      <button class="secondary" type="button" id="copy-command" aria-live="polite">Copiar</button>
+      <button class="secondary" type="button" data-copy="upgrade-command" aria-live="polite">Copiar</button>
     </div>
     <p>Ejecuta el comando en el servidor si usas una imagen publicada. Si has fijado un tag, cambia primero la versión en tu Compose. Este panel no instala actualizaciones.</p>
   {% endif %}
   {% if updates.active %}
     <form method="post" action="/check-version">{{ token() }}<button class="secondary">Comprobar ahora</button></form>
   {% endif %}
-  <form method="post" class="update-settings" action="/updates">
-    {{ token() }}
-    <h3>Ajustes de actualización</h3>
-    {% if updates.locked or updates.smoke %}
-      <p>Comprobaciones desactivadas por la configuración del contenedor.</p>
-    {% else %}
-      <label class="check"><input type="checkbox" role="switch" name="enabled" {% if updates.settings.enabled %}checked{% endif %}>Comprobar actualizaciones automáticamente</label>
-      <label>Intervalo de comprobación
-        <select name="hours">
-          {% for h in intervals %}<option value="{{ h }}" {% if updates.settings.hours == h %}selected{% endif %}>{{ h }} h</option>{% endfor %}
-        </select>
-      </label>
-      <label class="check"><input type="checkbox" role="switch" name="notify" {% if updates.settings.notify %}checked{% endif %}>Avisarme por Telegram cuando haya una versión nueva</label>
-      <p>Si desactivas las comprobaciones, se detienen las consultas a GitHub y los avisos de versión.</p>
-      <button>Guardar preferencias</button>
-    {% endif %}
-  </form>
-</section>
+</div>

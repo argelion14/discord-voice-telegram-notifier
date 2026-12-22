@@ -14,6 +14,8 @@ def notification(c, member, old, new):
     event = "move" if old and new else "join" if new else "leave"
     if not c[event] or (member.bot and c["ignore_bots"]) or str(member.id) in c["users"]:
         return
+    if str(member.guild.id) in c.get("ignored_guilds", []):
+        return
     if c["guilds"] and str(member.guild.id) not in c["guilds"]:
         return
     ids = {str(channel.id) for channel in (old, new) if channel}
@@ -57,7 +59,7 @@ class VoiceBot:
             if len(self.last) >= 5000:
                 self.last.pop(next(iter(self.last)))
         self.last[key] = now
-        self.telegram.enqueue(*result)
+        self.telegram.enqueue(*result, member.display_name)
 
     async def restart(self, stop=False):
         async with self.lock:
@@ -69,6 +71,10 @@ class VoiceBot:
             token = self.db.config["discord_token"]
             if token and not stop and os.getenv("SMOKE_TEST") != "1":
                 self.task = asyncio.create_task(self.run(token))
+
+    def operation(self, level, message):
+        if hasattr(self.db, "log"):
+            self.db.log(level, message)
 
     async def run(self, token):
         intents = discord.Intents.none()
@@ -82,12 +88,15 @@ class VoiceBot:
                     @client.event
                     async def on_ready():
                         self.error = ""
+                        self.operation("INFO", "Discord conectado")
 
                     await client.start(token, reconnect=True)
             except discord.LoginFailure:
                 self.error = "Discord rechazó el token."
+                self.operation("ERROR", self.error)
                 return
             except discord.PrivilegedIntentsRequired:
+                self.operation("ERROR", "Falta el permiso de miembros de Discord")
                 self.error = "Activa Server Members Intent en Discord y vuelve a guardar la configuración."
                 return
             except (discord.DiscordException, aiohttp.ClientError, OSError):

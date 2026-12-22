@@ -57,6 +57,9 @@ async def lifespan(app):
                     security.validate(user, password)
                     state.db.create(user, await security.digest(password))
         state.attempts = security.Attempts()
+        state.factors = security.FactorAttempts()
+        state.auth_lock = asyncio.Lock()
+        state.db.log("INFO", "Panel iniciado")
         if os.getenv("SMOKE_TEST") == "1":
             state.telegram = Telegram(state.db, None)
             state.bot = VoiceBot(state.db, state.telegram)
@@ -89,10 +92,33 @@ def create_app():
         folder.mkdir(parents=True, exist_ok=True)
         app.state.folder = folder
         app.state.cipher, signing = security.keys(folder)
+    app.state.signing = signing
+    app.state.secure = os.getenv("COOKIE_SECURE", "").lower() in ("1", "true")
+
     app.add_middleware(
         SessionMiddleware, secret_key=signing, session_cookie="voz", max_age=28800,
-        same_site="strict", https_only=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true"),
+        same_site="strict", https_only=app.state.secure,
     )
+
+    @app.middleware("http")
+    async def headers(request, call_next):
+        response = await call_next(request)
+        if request.scope.get("session", {}).get("pending"):
+            # SQLite also checks the absolute deadline, even if a cookie is replayed.
+            response.raw_headers[:] = [
+                (key, value.replace(b"Max-Age=28800", b"Max-Age=300"))
+                if key == b"set-cookie" and value.startswith(b"voz=") else (key, value)
+                for key, value in response.raw_headers
+            ]
+        response.headers.update({
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; "
+                                       "base-uri 'none'; form-action 'self'; object-src 'none'",
+            "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+        })
+        return response
+
     app.mount("/static", StaticFiles(directory=BASE / "static"))
     app.include_router(router)
     return app

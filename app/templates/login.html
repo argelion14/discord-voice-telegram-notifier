@@ -1,6 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="login">
+<section class="login card">
+{% if pending %}
+  <h1>Verifica tu identidad</h1>
+  <form method="post" action="/verify">{{ token() }}
+    <label><span id="method">Código de seis dígitos</span><input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required autofocus></label>
+    <button class="link" id="recovery" type="button">Usar un código de recuperación</button>
+    <label class="check"><input type="checkbox" name="trust">Confiar en este dispositivo durante 30 días</label>
+    <button>Verificar</button>
+  </form>
+  <form method="post" action="/cancel">{{ token() }}<button class="link">Volver al inicio</button></form>
+{% else %}
   <small>DISCORD → TELEGRAM</small>
   <h1>{{ "Configuración inicial" if setup else "Iniciar sesión" }}</h1>
   <p>{{ "Crea la cuenta de administración para proteger el panel." if setup else "Accede para gestionar los avisos de voz." }}</p>
@@ -12,5 +22,6 @@
     {% if setup %}<p>Mínimo 12 caracteres.</p>{% endif %}
     <button>{{ "Crear administrador" if setup else "Entrar" }}</button>
   </form>
+{% endif %}
 </section>
 {% endblock %}
