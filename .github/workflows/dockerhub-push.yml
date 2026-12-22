@@ -13,6 +13,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
       - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
@@ -24,13 +27,6 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Log in to DockerHub
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: docker.io
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Extract metadata
         id: meta
@@ -44,13 +40,36 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest,enable={{is_default_branch}}
 
-      - name: Build and push Docker image
+      - name: Construir sin publicar
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          load: true
+          tags: notifier:hub
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - run: echo 'Imagen publicada en Docker Hub.' >> "$GITHUB_STEP_SUMMARY"
+      - run: bash .github/scripts/install-tools.sh trivy cosign
+      - run: bash .github/scripts/scan-image.sh notifier:hub
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: docker.io
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Firmar la imagen del commit antes de actualizar los alias
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE: docker.io/${{ secrets.DOCKERHUB_USERNAME }}/discord-voice-telegram-notifier
+        run: |
+          commit_tag="$IMAGE:main-$GITHUB_SHA"
+          docker tag notifier:hub "$commit_tag"
+          docker push "$commit_tag"
+          ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$commit_tag")
+          digest=${ref##*@}
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          cosign sign --yes "$IMAGE@$digest"
+          while IFS= read -r tag; do
+            docker tag notifier:hub "$tag"
+            docker push "$tag"
+          done <<< "$TAGS"
+          echo "Docker Hub · $digest" >> "$GITHUB_STEP_SUMMARY"

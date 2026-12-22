@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -49,6 +51,11 @@ jobs:
           outputs: type=docker,dest=${{ runner.temp }}/ci.tar
           cache-from: type=gha,scope=notifier-ci
           cache-to: type=gha,scope=notifier-ci,mode=max
+      - run: bash .github/scripts/install-tools.sh trivy
+      - name: Analizar la imagen antes de compartirla
+        run: |
+          docker load -i "$RUNNER_TEMP/ci.tar"
+          bash .github/scripts/scan-image.sh notifier:ci
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-image
@@ -116,11 +123,38 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: python -m pip install -r requirements-dev.txt
       - run: ruff check .
-      - run: python -m pytest -q
+      - run: python -m pytest -q --cov=app --cov-report=term-missing --cov-report=xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage.xml
+          retention-days: 7
+          if-no-files-found: error
+      - run: python -m bandit -r app scripts .github/scripts discord_telegram_bot.py --severity-level high
+
+  security:
+    name: Secretos, configuración y dependencias
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash .github/scripts/install-tools.sh gitleaks trivy
+      - run: gitleaks git --redact=100 --log-opts="--all" .
+      - run: trivy config --severity HIGH,CRITICAL --exit-code 1 .
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fail-on-severity: high
 
   required:
     name: CI / required
-    needs: [build, smoke, compose, python]
+    needs: [build, smoke, compose, python, security]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -128,7 +162,7 @@ jobs:
       - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
-      - name: Exigir éxito en los cuatro jobs
+      - name: Exigir éxito en todos los jobs
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: |
@@ -138,7 +172,7 @@ jobs:
             echo '| --- | --- |'
             jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"' <<< "$RESULTS"
           } >> "$GITHUB_STEP_SUMMARY"
-          if ! jq -e 'length == 4 and all(.[]; .result == "success")' <<< "$RESULTS"; then
+          if ! jq -e 'length == 5 and all(.[]; .result == "success")' <<< "$RESULTS"; then
             echo "::error::Hay comprobaciones fallidas, canceladas u omitidas."
             exit 1
           fi
