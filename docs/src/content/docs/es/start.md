@@ -12,10 +12,9 @@ Necesitas un equipo Linux AMD64 o ARM64 con Docker y Compose, permisos para inst
 ## Arranque rápido
 
 1. [Genera tu Compose](../compose/) y guarda el archivo como `docker-compose.yml` en una carpeta nueva. Deja los valores predeterminados para esta guía.
-2. En esa carpeta, prepara el directorio privado del usuario del contenedor y arranca el servicio.
+2. Arranca el servicio en esa carpeta. El montaje bind conecta `./data` con `/data`. El usuario del contenedor debe poder escribir en la ruta elegida.
 
 ```bash
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker compose up -d --wait
 curl -fsS http://127.0.0.1:8080/health
 ```

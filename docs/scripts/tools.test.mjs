@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { compose } from "../src/tools/compose.mjs";
 import { templates, preview, allowed } from "../src/tools/messages.mjs";
@@ -52,6 +53,26 @@ test("Compose, TLS, proxies and resources", () => {
       assert.equal(!!doc.networks, proxy !== "none");
       assert.match(service.healthcheck.test[3], /8080\/health/);
     }
+});
+test("Compose uses one service and a direct bind mount", () => {
+  const root = parse(
+    readFileSync(new URL("../../docker-compose.yml", import.meta.url), "utf8"),
+  );
+  for (const [doc, path] of [
+    [root, "./data"],
+    [parse(compose(config)), "./data"],
+    [parse(compose({ ...config, path: "/opt/voz/data" })), "/opt/voz/data"],
+  ]) {
+    assert.deepEqual(Object.keys(doc.services), ["discord-voice-notifier"]);
+    const app = doc.services["discord-voice-notifier"];
+    assert.deepEqual(app.volumes, [
+      { type: "bind", source: path, target: "/data" },
+    ]);
+    assert.equal(app.depends_on, undefined);
+    assert.equal(app.cap_add, undefined);
+    assert.equal(app.user, undefined);
+    assert.equal(doc.volumes, undefined);
+  }
 });
 test("Invalid and unsafe values", () => {
   for (const settings of [

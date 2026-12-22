@@ -22,7 +22,7 @@ export function compose(o) {
     ...(o.arch !== "auto" && { platform: "linux/" + o.arch }),
     ...(o.restart && { restart: "unless-stopped" }),
     ports: [`127.0.0.1:${o.port}:8080`],
-    volumes: [o.path + ":/data"],
+    volumes: [{ type: "bind", source: o.path, target: "/data" }],
   };
   const result = { services: { "discord-voice-notifier": service } };
   if (o.secure || o.proxy !== "none")

@@ -16,15 +16,16 @@ Recibe avisos de entrada, salida y traslado en canales de voz. El panel en espa�
 
 ## Despliegue en Linux o ZimaBoard
 
-Necesitas Docker con Compose y el puerto local 8080 libre. Desde la raíz de este repositorio, prepara un directorio privado para el usuario del contenedor (UID 10001). En una instalación nueva ejecuta lo siguiente.
+Necesitas Docker con Compose y el puerto local 8080 libre. Desde la raíz del repositorio ejecuta lo siguiente.
 
 ```bash
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker compose up -d --build --wait
 curl -fsS http://127.0.0.1:8080/health
 ```
 
-Si ya tienes datos, haz una copia antes de actualizar y comprueba que el UID 10001 pueda leer y escribir en la carpeta y sus archivos. El montaje es `./data:/data`. Nunca hagas público el directorio.
+El único servicio monta `./data` del host en `/data` mediante un **bind mount**. Conserva la carpeta y su contenido al actualizar. Voz no cambia los permisos ni el propietario.
+
+En Linux, si Docker crea la carpeta como `root`, el UID 10001 de la imagen podría no tener acceso de escritura. Puedes usar una carpeta existente y configurar `user:` en el servicio con el UID y GID de su propietario, por ejemplo `user: "1000:1000"` si coinciden. En instalaciones existentes comprueba también el acceso a la base y a su clave.
 
 Abre [el panel local](http://127.0.0.1:8080/) y crea un usuario y una contraseña de 12 a 256 caracteres. Si accedes desde otro equipo, abre primero un túnel SSH sustituyendo el usuario y el nombre del servidor.
 

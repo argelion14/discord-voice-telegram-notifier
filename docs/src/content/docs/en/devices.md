@@ -13,11 +13,11 @@ ssh -N -L 8080:127.0.0.1:8080 user@zimaboard
 
 ## Portainer
 
-On the host run `sudo install -d -m 700 -o 10001 -g 10001 /opt/voz/data`. In **Stacks → Add stack**, paste the [Compose](../compose/) with this absolute path. Deploy and check container status.
+In **Stacks → Add stack**, paste the [Compose](../compose/) with an absolute path such as `/opt/voz/data`. Deploy and check the status of Voz.
 
 ## ZimaBoard and CasaOS
 
-Import Compose as a custom app or use the host terminal. Choose a persistent path like `/DATA/AppData/voz/data` with the same permissions. Check that the UI preserves the loopback binding. Create the administrator over SSH before enabling a proxy.
+Import Compose as a custom app or use the host terminal. Choose a persistent path like `/DATA/AppData/voz/data`. Check that the UI preserves the bind mount and the loopback binding. Create the administrator over SSH before enabling a proxy.
 
 ## Raspberry Pi
 
