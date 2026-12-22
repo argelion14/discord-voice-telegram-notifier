@@ -1,83 +1,105 @@
 {% extends "base.html" %}
-{% macro check(key, label) %}
-<label class="check"><input type="checkbox" name="{{ key }}" {% if c[key] %}checked{% endif %}>{{ label }}</label>
-{% endmacro %}
-{% macro secret(key, label) %}
-<label for="{{ key }}">{{ label }}</label>
-<div class="inline"><input id="{{ key }}" type="password" name="{{ key }}" value="{{ c[key] }}" maxlength="512" autocomplete="off">
-<button class="secondary" type="button" data-toggle="{{ key }}">Mostrar</button></div>
+{% macro check(key, label) %}<label class="check"><input type="checkbox" name="{{ key }}" {% if c[key] %}checked{% endif %}>{{ label }}</label>{% endmacro %}
+{% macro metric(symbol, color, value, label) %}
+<div class="metric card"><span class="circle {{ color }}">{{ icon(symbol) }}</span><div><strong>{{ value }}</strong><small>{{ label }}</small></div></div>
 {% endmacro %}
 {% block content %}
-<small>DISCORD → TELEGRAM</small>
-<h1>Actividad de voz</h1>
-<div class="grid">
-  <section><h2>Discord</h2>
-    <strong class="{{ 'ok' if bot.connected else 'pending' }}">● {{ "Conectado" if bot.connected else "Desconectado" }}</strong>
-    <p>{{ bot.error or ("Escuchando eventos de voz." if bot.connected else "Comprueba el token y actualiza el estado.") }}</p>
-    <a href="/">Actualizar estado ↻</a>
-  </section>
-  <section><h2>Telegram</h2>
-    <p class="{{ 'bad' if telegram.error }}">{{ telegram.error or "Sin errores registrados." }}</p>
-    <form method="post" action="/test">{{ token() }}<button class="secondary">Enviar notificación de prueba</button></form>
-    <p>Usa la configuración guardada.</p>
-  </section>
-</div>
-<form id="config" method="post" action="/save" autocomplete="off">
-  {{ token() }}
-  <section><h2>Conexiones</h2>
-    {{ secret("discord_token", "Token de Discord") }}
-    <div class="grid"><div>{{ secret("telegram_token", "Token de Telegram") }}</div>
-    <label>ID del chat de Telegram<input name="chat" value="{{ c.chat }}" placeholder="-1001234567890"></label></div>
-  </section>
-  <section><h2>Avisos</h2>
-    <div class="choices">{% for k, label in events.items() %}{{ check(k, label) }}{% endfor %}</div>
-    <div class="grid">
-      <label>Zona horaria<input name="timezone" value="{{ c.timezone }}" required></label>
-      <label>Formato de hora<input name="format" value="{{ c.format }}" required></label>
-      <label>Antirrebote en segundos<input type="number" min="0" max="86400" name="cooldown" value="{{ c.cooldown }}" required></label>
-      {{ check("silent", "Enviar sin sonido") }}
-    </div>
-    <p>El intervalo se aplica por servidor, usuario y tipo de evento. Usa 0 para desactivarlo.</p>
-  </section>
-  <section><h2>Filtros</h2>
-    <p>Separa los IDs con comas. Deja las listas vacías para quitar las restricciones. Los canales ignorados tienen prioridad.</p>
-    <div class="grid">{% for k, label in filters.items() %}
-      <label>{{ label }}<input name="{{ k }}" value="{{ c[k]|join(', ') }}"></label>
-    {% endfor %}</div>
-    {{ check("ignore_bots", "Ignorar bots") }}
-  </section>
-  <section><h2>Mensajes</h2>
-    <p>Variables disponibles</p>
-    <div class="choices">{% for v in variables %}<code>{{ '{' ~ v ~ '}' }}</code>{% endfor %}</div>
-    {% for k, label in events.items() %}
-    <label for="text_{{ k }}">{{ label }}</label>
-    <textarea id="text_{{ k }}" name="text_{{ k }}" maxlength="2000" required>{{ c['text_' ~ k] }}</textarea>
-    <button class="link" type="button" data-reset="text_{{ k }}" data-default="{{ defaults[k] }}">Restaurar mensaje original</button>
+{% for key, title in tabs.items() %}
+<section role="tabpanel" aria-labelledby="tab-{{ key }}" id="{{ key }}" tabindex="0" {% if not loop.first %}hidden{% endif %}>
+{% if key == 'dashboard' %}
+  <div class="heading"><h1>Actividad de voz</h1><a class="secondary" href="/">{{ icon('refresh') }}Actualizar estado</a></div>
+  {% if version.update_available %}<p class="notice"><a href="#about">Actualización disponible: v{{ version.latest }} →</a></p>{% endif %}
+  <div class="metrics">
+    {{ metric('discord', 'purple', 'Conectado' if bot.connected else 'Desconectado', 'Discord') }}
+    {{ metric('telegram', 'blue', 'Error' if telegram.error or last == 'ERROR' else 'Enviado' if last == 'INFO' or recent else 'Sin envíos', 'Telegram') }}
+    {{ metric('templates', 'mint', stats.today, 'Enviadas hoy') }}
+    {{ metric('history', 'gold', '%s / %s / %s'|format(stats.get('join',0),stats.get('leave',0),stats.get('move',0)), 'Entradas / Salidas / Traslados · 24 h') }}
+    {{ metric('server', 'rose', guild_count, 'Servidores vigilados') }}
+    {{ metric('channel', 'cyan', channel_count, 'Canales vigilados') }}
+  </div>
+  {% for error in (bot.error, telegram.error) if error %}<p class="notice bad">{{ error }}</p>{% endfor %}
+  <div class="card">
+    <div class="heading"><h2>Últimas notificaciones</h2><a href="#history">Ver historial →</a></div>
+    {% for sent, event, msg in recent %}
+      <div class="entry"><time>{{ sent }}</time><span class="pill {{ event }}">{{ events.get(event,event) }}</span><span translate="no">{{ msg }}</span></div>
+    {% else %}
+      <div class="empty">{{ icon('templates') }}<h3>Sin notificaciones todavía</h3><a href="#connections">Configurar conexiones →</a></div>
     {% endfor %}
-  </section>
-  <div class="save"><button>Guardar configuración</button></div>
-</form>
-<section id="history">
-  <h2>Historial de envíos</h2>
-  <form class="inline" method="get" action="/#history"><label for="n">Últimos avisos</label>
-    <input id="n" type="number" min="1" max="500" name="n" value="{{ n }}" required>
-    <button class="secondary">Ver</button>
+  </div>
+{% elif key in ('connections','events','templates','settings') %}
+  <h1>{{ title }}</h1>
+  <form class="card" method="post" action="/save" data-watch autocomplete="off">
+    {{ token() }}<input type="hidden" name="group" value="{{ key }}">
+    {% if key == 'connections' %}
+      {% for k, label in [('discord_token','Token de Discord'),('telegram_token','Token de Telegram')] %}
+      <label for="{{ k }}">{{ label }}</label>
+      <div class="choices secret"><input id="{{ k }}" type="password" name="{{ k }}" value="{{ c[k] }}" maxlength="512" autocomplete="off">
+      <button class="secondary" type="button" data-toggle="{{ k }}">Mostrar</button></div>
+      {% endfor %}
+      <label>ID del chat de Telegram<input name="chat" value="{{ c.chat }}"></label>
+    {% elif key == 'events' %}
+      <div class="choices">{% for k, label in events.items() %}{{ check(k, label) }}{% endfor %}{{ check('ignore_bots','Ignorar bots') }}</div>
+      <label>Antirrebote en segundos<input type="number" min="0" max="86400" name="cooldown" value="{{ c.cooldown }}" required></label>
+      <p>Separa los IDs con comas. Una lista vacía no restringe. Las exclusiones tienen prioridad.</p>
+      <div class="grid">{% for k, label in filters.items() %}<label>{{ label }}<input name="{{ k }}" value="{{ c[k]|join(', ') }}"></label>{% endfor %}</div>
+    {% elif key == 'templates' %}
+      <div class="choices">{% for v in variables %}<code>{{ '{' ~ v ~ '}' }}</code>{% endfor %}</div>
+      {% for k, label in events.items() %}
+        <label for="text_{{ k }}">{{ label }}</label>
+        <textarea id="text_{{ k }}" name="text_{{ k }}" maxlength="2000" required>{{ c['text_' ~ k] }}</textarea>
+        <output translate="no" for="text_{{ k }}"></output>
+        <button class="link" type="button" data-reset="text_{{ k }}" data-default="{{ defaults[k] }}">Restaurar mensaje original</button>
+      {% endfor %}
+    {% else %}
+      <div class="grid">
+        <label>Zona horaria<input name="timezone" value="{{ c.timezone }}" required></label>
+        <label>Formato de hora<input name="format" value="{{ c.format }}" required></label>
+        <label>Idioma{{ language() }}</label>
+      </div>{{ check('silent','Enviar sin sonido') }}
+    {% endif %}
+    <div><button>Guardar configuración</button></div>
   </form>
-  {% for sent, event, message in history %}
-  <article><time>{{ sent }} UTC</time> · {{ "Actualización" if event == "update" else events.get(event, "Prueba") }}<div>{{ message }}</div></article>
-  {% else %}<p>Los avisos enviados aparecerán aquí.</p>{% endfor %}
-</section>
-<section id="account">
-  <h2>Cuenta de {{ user }}</h2>
-  <form method="post" action="/password">
+  {% if key == 'connections' %}
+    <form class="card" method="post" action="/test">{{ token() }}<p>Usa la configuración guardada.</p><button class="secondary">Enviar notificación de prueba</button></form>
+  {% elif key == 'settings' %}
+    <form method="post" class="card" data-watch action="/updates">
     {{ token() }}
-    <input type="hidden" name="user" value="{{ user }}" autocomplete="username">
-    <div class="grid">
-      <label>Contraseña actual<input type="password" name="current" required autocomplete="current-password"></label>
-      <label>Nueva contraseña (mín. 12)<input type="password" name="password" minlength="12" maxlength="256" required autocomplete="new-password"></label>
-    </div>
-    <button class="secondary">Cambiar contraseña</button>
+    <h3>Ajustes de actualización</h3>
+    {% if updates.locked or updates.smoke %}
+      <p>Comprobaciones desactivadas por la configuración del contenedor.</p>
+    {% else %}
+      <label class="check"><input type="checkbox" role="switch" name="enabled" {% if updates.settings.enabled %}checked{% endif %}>Comprobar actualizaciones automáticamente</label>
+      <label>Intervalo de comprobación
+        <select name="hours">
+          {% for h in intervals %}<option value="{{ h }}" {% if updates.settings.hours == h %}selected{% endif %}>{{ h }} h</option>{% endfor %}
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" role="switch" name="notify" {% if updates.settings.notify %}checked{% endif %}>Avisarme por Telegram cuando haya una versión nueva</label>
+      <p>Si desactivas las comprobaciones, se detienen las consultas a GitHub y los avisos de versión.</p>
+      <button>Guardar preferencias</button>
+    {% endif %}
   </form>
+  {% endif %}
+{% elif key == 'about' %}
+  {% include 'about.html' %}
+{% else %}
+  <h1>{{ title }}</h1>
+  <div class="card" data-feed="{{ key }}">
+    <form class="choices filters">
+      {% if key == 'history' %}
+        <label>Tipo<select name="event"><option value="">Todos</option>{% for k,label in events.items() %}<option value="{{ k }}">{{ label }}</option>{% endfor %}<option value="test">Prueba</option><option value="update">Actualización</option></select></label>
+        <label>Usuario<input name="user" maxlength="64"></label><label>Fecha<input type="date" name="date"></label>
+      {% elif key == 'logs' %}
+        <label>Nivel<select name="level"><option value="">Todos</option><option>INFO</option><option>ERROR</option><option>WARNING</option></select></label>
+      {% endif %}
+      <button>{{ icon('refresh') }}Actualizar</button>
+      {% if key == 'history' %}<a class="secondary" href="/api/history?export=true" download>Exportar CSV</a>{% endif %}
+    </form>
+    <div class="scroll"><table><thead><tr>{% for label in {'history':['Fecha','Evento','Usuario','Mensaje'],'logs':['Fecha','Nivel','Mensaje'],'audit':['Fecha','Usuario','Acción']}[key] %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody translate="no"></tbody></table></div>
+    <div class="choices pager"><button class="secondary" disabled>Anterior</button><span role="status"></span><button class="secondary" disabled>Siguiente</button></div>
+  </div>
+{% endif %}
 </section>
-{% include "about.html" %}
+{% endfor %}
+{% include 'account.html' %}
 {% endblock %}

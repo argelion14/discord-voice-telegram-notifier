@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login card">
+{% if codes %}
+  <h1>Códigos de recuperación</h1>
+  <p>Guárdalos ahora en un lugar seguro. Solo se muestran una vez y cada código sirve para un acceso.</p>
+  <pre id="codes" translate="no">{{ codes|join('\n') }}</pre>
+  <div class="choices"><button data-copy="codes">Copiar</button><button id="download">Descargar .txt</button></div>
+{% else %}
+  <h1>Vincula tu aplicación</h1>
+  <p>Escanea el QR o introduce la clave manualmente. Dispones de diez minutos.</p>
+  <img class="qr" src="data:image/png;base64,{{ qr }}" alt="QR TOTP">
+  <code id="secret" translate="no">{{ secret }}</code>
+  <button class="link" data-copy="secret">Copiar</button>
+  <form method="post" action="/confirm">{{ token() }}
+    <label>Código de seis dígitos<input name="code" inputmode="numeric" pattern="[0-9]{6}" required autocomplete="one-time-code"></label>
+    <button>Activar 2FA</button>
+  </form>
+{% endif %}
+  <p><a href="/#security">Volver al panel</a></p>
+</section>
+{% endblock %}

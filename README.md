@@ -129,8 +129,35 @@ except Exception:
 - Separa los IDs con comas o espacios. Una lista vacía no restringe. Para traslados basta que el origen o destino esté vigilado. Si cualquiera está ignorado se descarta el traslado. Puedes excluir usuarios y bots.
 - El antirrebote inicial es de 10 segundos por servidor, usuario y tipo de evento. Con 0 se desactiva. El modo silencioso activa `disable_notification`.
 - Las plantillas son texto plano. Admiten `{user}`, `{guild}`, `{time}`, `{channel}`, `{from_channel}` y `{to_channel}`. El canal principal es el destino o, al salir, el origen. Los extremos inexistentes quedan vacíos. Cada plantilla admite hasta 2000 caracteres y el resultado se corta a 4096.
-- Usa una zona IANA como `Europe/Madrid` o `America/Bogota` y un formato como `%d/%m/%Y %H:%M:%S %Z`. El historial muestra la fecha de envío en UTC y conserva los 500 últimos envíos correctos, incluidas las pruebas.
+- Usa una zona IANA como `Europe/Madrid` o `America/Bogota` y un formato como `%d/%m/%Y %H:%M:%S %Z`. El historial muestra la fecha de envío en la zona configurada y conserva los 500 últimos envíos correctos, incluidas las pruebas.
 - La cola en memoria admite 200 avisos. Se realizan hasta cuatro intentos ante fallos transitorios, con esperas de 1, 2 y 4 segundos. Tras un HTTP 429, la cola y los envíos de prueba respetan la espera completa de Telegram. Si supera los 60 segundos o se agotan los intentos, se abandona el aviso actual y se mantiene la pausa para el siguiente. Los mensajes pendientes pueden perderse al reiniciar o cambiar de destino. Un reintento tras un timeout puede duplicar un aviso. El último error de Telegram se borra al enviar correctamente.
+
+## Panel, perfil y autenticación en dos pasos
+
+En **Dashboard** verás el estado de Discord y Telegram, los contadores de hoy y de las últimas 24 horas y los diez envíos más recientes. Guarda cada pestaña por separado. En **Historial** filtra por usuario, fecha local o evento y exporta el resultado a CSV. Los mensajes antiguos sin usuario se buscan por texto. **Registro de auditoría** identifica los cambios sin guardar valores de configuración. **Logs** muestra los últimos 500 eventos operativos del panel, Discord y Telegram.
+
+Las pestañas aceptan enlaces como `/#events` o `/#about`. Usa las flechas, Inicio y Fin para navegar. El idioma y el tema se guardan en el navegador. Desde el avatar puedes editar el nombre visible, subir una imagen y cambiar la contraseña. El nombre de acceso sigue siendo el original.
+
+### Activación y prueba de 2FA
+
+1. Accede mediante HTTPS y abre **Avatar → Autenticación en dos pasos**. Confirma la contraseña y pulsa **Configurar 2FA**.
+2. En diez minutos, escanea el QR con tu autenticador o copia la clave. Introduce los seis dígitos y pulsa **Activar 2FA**. Sincroniza el reloj del servidor y el del móvil.
+3. Descarga los diez códigos de recuperación y guárdalos fuera del dispositivo. Solo se muestran una vez. No compartas la clave, el QR ni los códigos.
+4. Cierra sesión, vuelve a entrar con tu usuario y contraseña e introduce un código nuevo en menos de cinco minutos. Deja **Confiar en este dispositivo** desmarcado para probar el segundo paso. Espera al siguiente código si ya usaste el actual.
+5. Cierra sesión y repite el acceso con **Usar un código de recuperación**. Comprueba que quedan nueve y que el código consumido ya no sirve.
+6. Para probar la desactivación, desmarca primero la política obligatoria si procede. Usa la contraseña y otro código TOTP o de recuperación. Vuelve a activar 2FA después de la prueba.
+
+Voz tiene una cuenta administradora. Solo se puede exigir 2FA tras verificar el alta. Regenerar códigos exige contraseña y TOTP. Al activar, regenerar o desactivar se invalidan las demás sesiones y los dispositivos de confianza. También puedes revocar la confianza de 30 días desde el mismo menú. Los fallos del segundo paso tienen un bloqueo progresivo por cuenta y dirección desde el quinto intento.
+
+### Si pierdes el móvil
+
+Accede con un código de recuperación, desactiva 2FA con otro y vincula el nuevo móvil. Si no quedan códigos, desde el host con acceso autorizado al contenedor sustituye los marcadores por el nombre del contenedor y el usuario de acceso.
+
+```bash
+docker exec -it <contenedor> python -m app.cli disable-2fa <usuario>
+```
+
+El comando conserva la contraseña, desactiva también la exigencia de 2FA, revoca las sesiones y dispositivos y registra la operación. Vuelve a configurar el segundo factor cuanto antes. Conserva una copia protegida de la base y de la clave Fernet antes de actualizar la imagen.
 
 ## Traefik y seguridad
 

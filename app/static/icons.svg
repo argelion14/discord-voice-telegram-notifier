@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="dashboard" viewBox="0 0 24 24"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></symbol>
+  <symbol id="connections" viewBox="0 0 24 24"><path d="M6 4v5m6-5v5M4 9h10v2a5 5 0 0 1-10 0zM9 16v2a4 4 0 0 0 8 0v-3h4"/></symbol>
+  <symbol id="events" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11M9 4v4m9 2v4M6 16v4"/></symbol>
+  <symbol id="templates" viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></symbol>
+  <symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></symbol>
+  <symbol id="audit" viewBox="0 0 24 24"><path d="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/></symbol>
+  <symbol id="logs" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 9l3 3-3 3m6 0h4"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M10 2h4l1 3 3 1 3 0 1 4-2 2 2 3-2 3-4 0-2 4h-4l-2-4H4l-2-3 2-3-2-2 1-4h3l3-1zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol>
+  <symbol id="about" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.5"/></symbol>
+  <symbol id="theme" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><path d="M14 12a5 5 0 1 0-3-3L3 17v4h4v-3h3z"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12l-5-5m5 5-5 5"/></symbol>
+  <symbol id="discord" viewBox="0 0 24 24"><path d="M3 11v2m4-6v10m5-14v18m5-13v8m4-6v4"/></symbol>
+  <symbol id="telegram" viewBox="0 0 24 24"><path d="M2 10l20-7-6 18-5-7-9-4zM11 14L21 4"/></symbol>
+  <symbol id="server" viewBox="0 0 24 24"><path d="M3 4h18v7H3zM3 14h18v6H3zM7 7h1m-1 10h1"/></symbol>
+  <symbol id="channel" viewBox="0 0 24 24"><path d="M10 3L6 21M18 3l-4 18M4 9h17M3 15h17"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6L4 9m0-6v6h6"/></symbol>
+</svg>

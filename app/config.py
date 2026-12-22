@@ -11,6 +11,7 @@ TEMPLATES = {
 }
 FILTERS = {
     "guilds": "Servidores vigilados",
+    "ignored_guilds": "Servidores ignorados",
     "channels": "Canales vigilados",
     "excluded": "Canales ignorados",
     "users": "Usuarios ignorados",
@@ -68,3 +69,26 @@ def parse(form):
 
 def local_time(c):
     return datetime.now(ZoneInfo(c["timezone"])).strftime(c["format"])
+
+
+GROUPS = {
+    "connections": (*TOKENS, "chat"),
+    "events": (*EVENTS, *FILTERS, "ignore_bots", "cooldown"),
+    "templates": tuple("text_" + k for k in EVENTS),
+    "settings": ("timezone", "format", "silent"),
+}
+
+
+def merge(current, form):
+    group = form.get("group")
+    if not group:
+        return parse(form)
+    if group not in GROUPS:
+        raise ValueError("Sección desconocida.")
+    fields = {k: ", ".join(v) if isinstance(v, list) else str(v)
+              for k, v in current.items() if k not in FLAGS or v}
+    for key in GROUPS[group]:
+        fields.pop(key, None)
+        if key in form:
+            fields[key] = form[key]
+    return {**current, **parse(fields)}
