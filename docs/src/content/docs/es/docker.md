@@ -9,12 +9,11 @@ description: Instala la imagen publicada, utiliza Docker CLI o compila el reposi
 
 ## Docker CLI
 
-Desde una carpeta nueva en Linux, la siguiente orden usa el tag móvil `latest`. Reemplázalo por una versión concreta si quieres controlar las actualizaciones.
+Usa una carpeta `./data` existente en la que pueda escribir el usuario del contenedor. Puedes sustituir `latest` por una versión concreta.
 
 ```bash
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker run -d --name voz --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 -v "$PWD/data:/data" \
+  -p 127.0.0.1:8080:8080 --mount "type=bind,source=$PWD/data,target=/data" \
   ghcr.io/argelion14/discord-voice-telegram-notifier:latest
 ```
 
@@ -25,7 +24,6 @@ El Compose del repositorio usa el Dockerfile local. Ejecuta una única instancia
 ```bash
 git clone https://github.com/argelion14/discord-voice-telegram-notifier.git
 cd discord-voice-telegram-notifier
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker compose up -d --build --wait
 ```
 

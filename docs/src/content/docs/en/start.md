@@ -12,10 +12,9 @@ Use an AMD64 or ARM64 Linux host with Docker and Compose. You need permission to
 ## Quick start
 
 1. [Generate your Compose file](../compose/) using the defaults and save it as `docker-compose.yml` in a new directory.
-2. Prepare a private data directory for the container user and start the service there.
+2. Start the service there. The bind mount maps `./data` to `/data`. The container user needs write access to the selected directory.
 
 ```bash
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker compose up -d --wait
 curl -fsS http://127.0.0.1:8080/health
 ```

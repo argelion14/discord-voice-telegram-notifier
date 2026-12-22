@@ -9,12 +9,11 @@ description: Use a published image, Docker CLI or a local build.
 
 ## Docker CLI
 
-From a new Linux directory, use the rolling `latest` tag below or replace it with a specific version.
+Use an existing `./data` directory writable by the container user. You can replace `latest` with a specific version.
 
 ```bash
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker run -d --name voz --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 -v "$PWD/data:/data" \
+  -p 127.0.0.1:8080:8080 --mount "type=bind,source=$PWD/data,target=/data" \
   ghcr.io/argelion14/discord-voice-telegram-notifier:latest
 ```
 
@@ -25,7 +24,6 @@ The repository Compose file uses the local Dockerfile. Run just one instance per
 ```bash
 git clone https://github.com/argelion14/discord-voice-telegram-notifier.git
 cd discord-voice-telegram-notifier
-sudo install -d -m 700 -o 10001 -g 10001 ./data
 docker compose up -d --build --wait
 ```
 

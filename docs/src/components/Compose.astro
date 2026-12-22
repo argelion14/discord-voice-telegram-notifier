@@ -121,8 +121,8 @@ const t = (a: string, b: string) => (lang === "es" ? a : b);
   </button>
   <p class="hint">
     {t(
-      "Para una instalación nueva en Linux, guarda el archivo en una carpeta vacía y ejecuta estos comandos.",
-      "For a new Linux installation, save the file in an empty directory and run these commands.",
+      "Elige una carpeta de datos donde Voz pueda escribir. El montaje bind conserva los permisos del host. Guarda el archivo y ejecuta estos comandos.",
+      "Choose a data directory writable by Voz. The bind mount preserves host permissions. Save the file and run these commands.",
     )}
   </p>
   <pre id="commands" tabindex="0"></pre>
@@ -149,7 +149,7 @@ const t = (a: string, b: string) => (lang === "es" ? a : b);
     try {
       get("yaml").textContent = compose(values);
       get("commands").textContent =
-        `test -e ${values.path} || sudo install -d -m 700 -o 10001 -g 10001 ${values.path}\ndocker compose up -d --wait\ncurl -fsS http://127.0.0.1:${values.port}/health`;
+        `docker compose up -d --wait\ncurl -fsS http://127.0.0.1:${values.port}/health`;
       copy.disabled = download.disabled = false;
       get("validation").textContent = "";
     } catch (error) {
