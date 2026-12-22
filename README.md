@@ -1,5 +1,15 @@
 # Voz · Discord → Telegram
 
+**[GitHub Actions · `main`](https://github.com/argelion14/discord-voice-telegram-notifier/actions?query=branch%3Amain)**
+
+[![CI](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/ci.yml?query=branch%3Amain)
+[![Release en GHCR](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/release.yml/badge.svg?branch=main&event=push)](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/release.yml?query=branch%3Amain+event%3Apush)
+[![GitHub Pages](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/deploy.yml?query=branch%3Amain)
+[![OpenSSF Scorecard](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/scorecard.yml/badge.svg?branch=main)](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/scorecard.yml?query=branch%3Amain)
+[![Docker Hub manual](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/dockerhub-push.yml/badge.svg?branch=main)](https://github.com/argelion14/discord-voice-telegram-notifier/actions/workflows/dockerhub-push.yml?query=branch%3Amain)
+
+Pulsa una insignia para consultar los registros. Release muestra solo ejecuciones por `push`. Scorecard se ejecuta semanalmente o bajo demanda y Docker Hub solo de forma manual. `no status` indica que aún no hay resultados para ese filtro.
+
 [Documentación](https://argelion14.github.io/discord-voice-telegram-notifier/es/) · [English](https://argelion14.github.io/discord-voice-telegram-notifier/en/) · [Demo](https://argelion14.github.io/discord-voice-telegram-notifier/es/demo/) · [Generador de Compose](https://argelion14.github.io/discord-voice-telegram-notifier/es/compose/) · [Simulador](https://argelion14.github.io/discord-voice-telegram-notifier/es/simulator/)
 
 Recibe avisos de entrada, salida y traslado en canales de voz. El panel en español permite editar las conexiones, los filtros y los mensajes. El bot observa los estados de voz y no graba audio.
