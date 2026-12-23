@@ -7,7 +7,7 @@ description: Implementa ajustes y flujos del panel FastAPI de Voz, incluidos for
 
 ## Elegir dónde vive el dato
 
-- Para configuración del bot sigue `initial` y `parse` de `app/config.py`, `Database.save` en `app/db.py` y la acción `save` de `app/web.py`. El formulario reconstruye la configuración completa. Comprueba que cada ida y vuelta conserve los campos ajenos.
+- Sigue la acción `save` de `app/web.py`, `GROUPS`, `merge` y `parse` de `app/config.py` y `Database.save` en `app/db.py`. Las pestañas envían su propio grupo. Prueba que desmarcar una casilla la desactive y conserve los ajustes de los otros grupos. Los formularios sin grupo usan el formato completo anterior.
 - Una base existente carga JSON previo. Añadir una clave solo a `initial()` deja instalaciones anteriores sin ella. Introduce un valor compatible al leer o una migración idempotente. Conserva los valores vacíos elegidos en la web y la clave Fernet original.
 - Para un ajuste independiente, considera una acción y persistencia separadas como las preferencias de actualización. Evita reenviar los tokens o reiniciar Discord por cambios sin relación.
 
