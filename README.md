@@ -186,4 +186,4 @@ DATA_DIR=./data python discord_telegram_bot.py
 
 En PowerShell usa `$env:DATA_DIR="./data"` antes de ejecutar el script. Las pruebas utilizan directorios temporales y simulan las APIs externas. No arranques otra instancia contra el mismo volumen. Para comprobar el recorrido real, entra en un canal vigilado, cambia a otro y desconéctate. Verifica los tres mensajes en el chat y en el historial.
 
-El [procedimiento de CI/CD](CI-CD.md) explica cómo proteger `main`, ejecutar una simulación y configurar GHCR. Cada push a `main` espera al CI de ese commit antes de preparar la release. Docker Hub queda como opción manual independiente.
+Cada push a `main` prepara una versión candidata tras superar el CI. En **Actions → Release → Review deployments** selecciona `production` para [aprobar o rechazar la publicación](CI-CD.md#aprobar-una-publicación). Solo tras aprobar se crea el borrador y se publica en GHCR. Docker Hub sigue siendo una opción manual independiente.

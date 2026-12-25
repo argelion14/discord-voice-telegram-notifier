@@ -11,6 +11,7 @@ for attempt in {1..120}; do
         echo "::error::ci.yml finalizó con $conclusion para $GITHUB_SHA"
         exit 1
       fi
+      echo "Compose, Ruff, pytest, pruebas del contenedor y controles de seguridad de CI superados." >> "$GITHUB_STEP_SUMMARY"
       exit 0
     fi
   fi

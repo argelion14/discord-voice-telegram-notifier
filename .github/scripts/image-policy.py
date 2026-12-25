@@ -30,4 +30,11 @@ if __name__ == "__main__":
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
             print(summary, file=output)
+            if pending:
+                print("\n<details><summary>Altas pendientes de corrección</summary>\n", file=output)
+                for item in pending[:30]:
+                    print(f"    {item['VulnerabilityID']} · {item['PkgName']} {item['InstalledVersion']}", file=output)
+                if len(pending) > 30:
+                    print("\nConsulta el registro del paso para ver la lista completa.", file=output)
+                print("\n</details>\n", file=output)
     sys.exit(1 if blocked else 0)
