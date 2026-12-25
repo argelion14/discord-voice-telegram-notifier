@@ -1,4 +1,4 @@
-# Cada push a main espera su CI, prepara un borrador y publica el OCI probado.
+# Cada push a main requiere CI, pruebas del OCI y aprobación antes del borrador.
 # workflow_dispatch valida ambas arquitecturas sin modificar Git, Releases ni GHCR.
 name: Release
 on:
@@ -58,44 +58,9 @@ jobs:
           python .github/scripts/version.py
           echo "image=ghcr.io/${GH_REPO,,}" >> "$GITHUB_OUTPUT"
 
-  draft:
-    name: Crear o reanudar borrador
-    needs: version
-    if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      TAG: v${{ needs.version.outputs.version }}
-    steps:
-      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
-        with:
-          egress-policy: audit
-      - name: Comprobar conflictos antes de crear la release
-        run: |
-          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | [.tag_name,.draft,.target_commitish] | @tsv')
-          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[].ref')
-          if grep -Fxq "refs/tags/$TAG" <<< "$refs" || awk -v t="$TAG" '$1==t && $2=="false"{found=1} END{exit !found}' <<< "$releases"; then
-            echo "::error::$TAG ya existe o está publicado. No se sobrescribirá."
-            exit 1
-          fi
-          target=$(awk -v t="$TAG" '$1==t && $2=="true"{print $3}' <<< "$releases")
-          if [[ -z "$target" ]]; then
-            gh release create "$TAG" --draft --target "$GITHUB_SHA" --generate-notes --title "$TAG"
-          elif [[ "$target" != "$GITHUB_SHA" ]]; then
-            echo "::error::El borrador $TAG pertenece a otro commit. Revisa el borrador antes de reintentar."
-            exit 1
-          fi
-          echo "Borrador $TAG para $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-
   build:
     name: Construir y probar AMD64 y ARM64
-    needs: [version, draft]
-    if: >-
-      !cancelled() && needs.version.result == 'success' &&
-      (github.event_name == 'workflow_dispatch' || needs.draft.result == 'success')
+    needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -149,12 +114,19 @@ jobs:
             bash .github/scripts/scan-image.sh "notifier:$arch"
             syft scan "docker:notifier:$arch" -o "spdx-json=$RUNNER_TEMP/sbom/voz-$arch.spdx.json"
           done
-          echo "Validado $IMAGE · $VERSION · ${VERSION%.*} · latest" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Imagen candidata · v$VERSION"
+            echo "Smoke, Trivy y SBOM completados en linux/amd64 y linux/arm64."
+            echo "Etiquetas previstas en $IMAGE"
+            for tag in "$VERSION" "${VERSION%.*}" latest; do
+              echo "- $IMAGE:$tag"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom
           path: ${{ runner.temp }}/sbom
-          retention-days: 7
+          retention-days: 31
           if-no-files-found: error
           overwrite: true
       - name: Confirmar simulación
@@ -165,15 +137,79 @@ jobs:
         with:
           name: tested-oci
           path: ${{ runner.temp }}/image.tar
-          retention-days: 1
+          retention-days: 31
           compression-level: 0
           if-no-files-found: error
           overwrite: true
 
+      - name: Indicar cómo revisar la candidata
+        if: github.event_name == 'push'
+        run: echo "Revisa los resultados y selecciona **Review deployments → production** para aprobar o rechazar esta versión." >> "$GITHUB_STEP_SUMMARY"
+
+  approval:
+    name: Aprobar publicación v${{ needs.version.outputs.version }}
+    needs: [version, build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exigir revisión de production incluso si faltan las reglas del entorno
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/approvals" |
+            python3 .github/scripts/check-approval.py
+
+  draft:
+    name: Crear o reanudar borrador
+    needs: [version, approval]
+    if: github.event_name == 'push' && needs.approval.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: v${{ needs.version.outputs.version }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Comprobar conflictos antes de crear la release
+        run: |
+          VERSION="${TAG#v}" python3 .github/scripts/check-release.py
+          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | [.tag_name,.draft,.target_commitish] | @tsv')
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$TAG" <<< "$refs" || awk -v t="$TAG" '$1==t && $2=="false"{found=1} END{exit !found}' <<< "$releases"; then
+            echo "::error::$TAG ya existe o está publicado. No se sobrescribirá."
+            exit 1
+          fi
+          target=$(awk -v t="$TAG" '$1==t && $2=="true"{print $3}' <<< "$releases")
+          if [[ -z "$target" ]]; then
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" --generate-notes --title "$TAG"
+          elif [[ "$target" != "$GITHUB_SHA" ]]; then
+            echo "::error::El borrador $TAG pertenece a otro commit. Revisa el borrador antes de reintentar."
+            exit 1
+          fi
+          echo "Borrador $TAG para $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+
   image:
     name: Publicar el archivo probado en GHCR
-    needs: [version, build]
-    if: github.event_name == 'push' && !cancelled() && needs.build.result == 'success'
+    needs: [version, build, approval, draft]
+    if: github.event_name == 'push' && needs.approval.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -226,10 +262,8 @@ jobs:
 
   release:
     name: Adjuntar manifiesto y publicar release
-    needs: [version, draft, build, image]
-    if: >-
-      github.event_name == 'push' && !cancelled() && !contains(needs.*.result, 'failure')
-      && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped')
+    needs: [version, build, approval, draft, image]
+    if: github.event_name == 'push' && needs.approval.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

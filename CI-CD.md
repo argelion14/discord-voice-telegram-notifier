@@ -27,10 +27,21 @@ Consulta los hallazgos de Trivy en el log y sus recuentos en el resumen. Revisa 
 
 El artefacto `coverage` conserva `coverage.xml` siete días, sin umbral mínimo. OpenSSF Scorecard se ejecuta por separado los lunes a las 05:37 UTC o bajo demanda. Su informe JSON se guarda durante 14 días sin bloquear merges ni enviarlo a la API de Scorecard.
 
+## Aprobar una publicación
+
+En **Settings → Environments → production**, activa **Required reviewers** con `argelion14`. Deja desactivados **Prevent self-review**, **Wait timer** y **Allow administrators to bypass configured protection rules**. En **Selected branches and tags** permite únicamente la rama `main`. El nombre del entorno en el YAML debe coincidir. Cada repositorio que adopte este workflow debe configurar su propio revisor.
+
+1. Abre **Actions → Release** y selecciona la ejecución del push a `main`. Antes de pedir aprobación, el workflow confirma el CI del SHA, calcula la versión y prueba la imagen para AMD64 y ARM64.
+2. En **Summary** revisa el tag base, la versión candidata, el incremento SemVer, los commits y las etiquetas GHCR. Comprueba los resultados de smoke y Trivy por arquitectura. Los artefactos `tested-oci` y `sbom` solicitan 31 días de retención. Comprueba el límite efectivo del repositorio.
+3. Pulsa **Review deployments**, selecciona **production** y elige **Approve and deploy** o **Reject**. Puedes añadir un comentario. Si rechazas, el código permanece en `main` y esta ejecución no crea borrador, tag ni imagen en GHCR. Pages omite el despliegue automático. El siguiente cálculo incluirá los cambios desde el último tag estable.
+4. Tras aprobar, el job comprueba el historial de revisiones de la ejecución. Si falta la aprobación o falla la consulta, se detiene antes del borrador. El éxito de este job confirma el permiso. Para comprobar la publicación espera al resultado final de **Release**.
+
+La cola de producción se mantiene mientras esperas. Para dar paso al siguiente push, resuelve la revisión pendiente. Si los artefactos han caducado, vuelve a ejecutar el workflow completo del push original para reconstruirlos y revisar la nueva candidata. **Run workflow** sigue siendo una simulación.
+
 ## PR de prueba y simulación
 
 - En el PR, comprueba los cinco jobs y el resumen de **CI / required**. Ejecuta `python -m pytest -q tests/test_image_policy.py` para probar la política de imágenes con informes simulados.
-- El primer merge que incorpore estos archivos ya ejecutará la publicación real. GitHub ofrece **Run workflow** cuando el archivo con `workflow_dispatch` existe en la rama predeterminada. Si quieres ensayar antes de esa primera publicación, usa un repositorio de pruebas con estos archivos en su rama predeterminada y el disparador push desactivado durante la preparación.
+- El primer merge que incorpore este flujo prepara una candidata y solicita aprobación. Para ensayar el rechazo comprueba que los jobs de borrador, GHCR y publicación queden omitidos. GitHub ofrece **Run workflow** cuando el archivo con `workflow_dispatch` existe en la rama predeterminada.
 - En **Actions → Release → Run workflow**, selecciona la rama que quieras validar. La ejecución manual calcula la versión, comprueba Compose, Ruff y pytest, construye las dos arquitecturas y prueba cada una. Los jobs de borrador, GHCR y publicación deben quedar omitidos. Comprueba el resumen y que no aparezcan tags, releases ni imágenes nuevas. **Actions → CI → Run workflow** permite ensayar también el traspaso de la imagen AMD64 entre jobs.
 - En la primera publicación real comprueba el SHA de `main` en CI, en el tag y en el fichero `image.txt` de la release. Inspecciona ambas arquitecturas con `docker buildx imagetools inspect ghcr.io/argelion14/discord-voice-telegram-notifier:latest`. En Actions comprueba que no hay otra ejecución provocada por el tag.
 
@@ -57,7 +68,7 @@ El workflow consulta por API la ejecución de `ci.yml` de tipo `push` en `main` 
 
 El primer tag estable es `v0.1.0`. Desde el tag estable alcanzable más próximo, `BREAKING CHANGE` en el mensaje o `!:` en el asunto incrementa MAJOR, `feat:` o `feat(ámbito):` incrementa MINOR y el resto incrementa PATCH. En squash merge cuenta el mensaje final. No se crean commits de versión.
 
-La release crea un borrador, exporta una imagen OCI para linux/amd64 y linux/arm64, y prueba ambas variantes con `SMOKE_TEST=1`. Este modo sirve el panel sin conectar a Discord ni a Telegram, incluso si se guarda un token desde el panel. No lo habilites en producción. Skopeo copia el mismo archivo probado a GHCR con las etiquetas de versión completa, mayor.menor y latest. Se adjunta `image.txt` con el digest antes de publicar el borrador.
+La release exporta una imagen OCI para linux/amd64 y linux/arm64 y prueba ambas variantes con `SMOKE_TEST=1`. Este modo sirve el panel sin conectar a Discord ni a Telegram, incluso si se guarda un token desde el panel. No lo habilites en producción. Tras la aprobación se crea o recupera el borrador del mismo SHA. Skopeo copia el archivo probado a GHCR con las etiquetas de versión completa, mayor.menor y latest. Se adjunta `image.txt` con el digest antes de publicar el borrador.
 
 Si algo falla después de crear el borrador, reintenta la ejecución para el mismo SHA. Los tres tags de GHCR se escriben en serie y pueden quedar parcialmente actualizados si falla una copia. Si otro SHA tiene reservado el tag en un borrador, resuelve primero ese borrador. Antes de cada copia y de publicar el borrador, incluso en reejecuciones parciales, se consulta GitHub. Si ya hay una versión estable igual o superior o falla la consulta, se detiene la publicación.
 
