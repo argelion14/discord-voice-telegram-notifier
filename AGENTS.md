@@ -1,34 +1,43 @@
 # Repository Guidelines
 
-## Project structure
+## Architecture
 
-`discord_telegram_bot.py` starts the application. In `app/main.py`, FastAPI manages the Discord client and Telegram worker on one asyncio event loop. Keep a single server worker to avoid duplicate notifications.
+`discord_telegram_bot.py` starts Voz locally. Docker serves `app.main:create_app` on port 8080. Keep one FastAPI worker so Discord and Telegram share one asyncio loop without duplicate notifications.
 
-- `app/bot.py` handles voice events and filters. `app/telegram.py` queues and retries notifications.
-- `app/web.py` defines panel routes. Edit Jinja templates in `app/templates/` and browser assets in `app/static/`.
-- `app/config.py`, `app/db.py`, and `app/security.py` handle configuration, SQLite persistence, and authentication.
-- `docs/` contains the Astro Starlight site. Keep matching page slugs under `docs/src/content/docs/es/` and `docs/src/content/docs/en/`.
+- `app/bot.py` filters voice events. `app/telegram.py` queues deliveries. `app/version.py` checks GitHub Releases.
+- `app/web.py` handles panel actions. `app/activity.py` serves private activity data. Templates and local assets live in `app/templates/` and `app/static/`.
+- `app/config.py` merges settings by tab. Keep SQLite migrations in `app/db.py` idempotent and preserve the original Fernet key.
 
-## Local development and builds
+## Task-specific skills
 
-From the repository root, activate a Python 3.12 virtual environment and run `python -m pip install -r requirements-dev.txt`.
+Read the relevant `.agents/skills/<name>/SKILL.md` before working in that area. Combine skills when the change crosses boundaries.
 
-- `python -m scripts.preview_version --current 1.4.2 --latest 1.5.0` previews the panel with a simulated update at `http://127.0.0.1:8081`.
-- `docker compose config --quiet` validates the Compose configuration.
-- `docker compose up -d --build --wait` builds and starts the service at `http://127.0.0.1:8080`. Use a development-only `./data/` writable by UID 10001.
+| Task | Skill |
+| --- | --- |
+| Discord events, Telegram delivery | `voz-avisos` |
+| Installed version and update notifications | `voz-actualizaciones` |
+| FastAPI routes and settings | `voz-panel` |
+| Panel navigation, themes, accessibility | `voz-frontend` |
+| Sessions, TOTP, recovery | `voz-seguridad` |
+| SQLite migrations and restoration | `voz-database` |
+| Regression tests and coverage | `voz-testing` |
+| Compose, storage and proxies | `voz-docker` |
+| Astro documentation and Compose generator | `voz-pages` |
+| CI security, SBOMs and signatures | `voz-devsecops` |
+| SemVer and image publication | `voz-release` |
+| Issues, branches, PRs and badges | `voz-github` |
+| Private code review | `voz-revisar-pr` |
 
-For documentation, use Node.js 24 in `docs/`. Run `npm ci`, then `npm run dev` for a local preview. Run `npm test` and `npm run build` before submitting changes.
+## Development and verification
 
-## Style and naming
+Use Python 3.12 in a virtual environment. Run `python -m pip install -r requirements-dev.txt`, `ruff check .` and `python -m pytest -q`. Follow PEP 8, four spaces, `snake_case` functions and `PascalCase` classes. Add `test_*` regressions under `tests/test_*.py` with temporary SQLite databases and mocked external services.
 
-Follow PEP 8 with four-space indentation, `snake_case` for Python modules and functions, and `PascalCase` for classes. Run `ruff check .` from the root. Use two spaces for Astro and JavaScript and run `npm run format` in `docs/` for Prettier.
+Preview a simulated update with `python -m scripts.preview_version --current 1.4.2 --latest 1.5.0` at `http://127.0.0.1:8081`. Validate Compose with `docker compose config --quiet`. For `docker compose up -d --build --wait`, use an isolated `./data` bind mount writable by UID 10001.
 
-## Testing
+In `docs/`, use Node.js 24, `npm ci`, `npm run dev`, `npm test` and `npm run build`. Use two spaces and Prettier (`npm run format`). Match Spanish and English slugs under `docs/src/content/docs/`.
 
-Run `python -m pytest -q` for the Python suite or target a file such as `tests/test_updates.py`. Name files `tests/test_*.py` and functions `test_*`. Add regression tests for changed behavior. Use temporary SQLite databases and mock Discord, Telegram, and GitHub calls. CI sets no minimum coverage percentage.
+## Security and delivery
 
-## Commits and pull requests
+Require CSRF on mutations and full authentication for private APIs. Keep credentials, recovery codes, QR images, private IDs, `.env` and `data/` out of commits, logs and screenshots.
 
-Use Conventional Commits such as `fix: respect Telegram retry delays`. Release automation uses `feat:` for minor versions and `!:` or `BREAKING CHANGE` for major versions.
-
-Target `main` and complete `.github/pull_request_template.md`. Explain the change and its impact, link related issues, and report checks run. Include screenshots for visible changes. Keep `.env`, tokens, private chat IDs, and `data/` out of commits, logs, and screenshots.
+Use Conventional Commits. Target `main` with `.github/pull_request_template.md`. Describe impact, related issues, checks, limitations and screenshots for visible changes. Merging triggers release automation.
